@@ -76,7 +76,9 @@
   .page-head h1 .bar{width:4px;height:22px;background:linear-gradient(180deg,var(--gold),#8a5a1e);border-radius:2px}
   .page-head p{color:var(--ink3);font-size:12px;margin-top:7px;margin-left:14px}
   .page-date{text-align:right;font-size:11px;color:var(--ink3)}
-  .page-date b{display:block;color:var(--ink2);font-size:12px;font-weight:500}
+  .page-date b{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--ink2);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+  .live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft);animation:livePulse 2s ease-in-out infinite}
+  @keyframes livePulse{0%,100%{opacity:1;box-shadow:0 0 0 3px var(--green-soft)}50%{opacity:.45;box-shadow:0 0 0 5px var(--green-soft)}}
 
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
   .grid{display:grid;gap:14px}
@@ -184,9 +186,21 @@
   .tree-item{padding:6px 8px;border-radius:6px;font-size:11.5px;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:6px;transition:.12s}
   .tree-item:hover{background:var(--panel2)}
   .tree-item.active{background:var(--gold-soft);color:var(--gold)}
-  .tree-item .cnt{margin-left:auto;font-size:10px;color:var(--ink4)}
-  .tree-item .car{width:11px;color:var(--ink4);font-size:9px}
-  .tree-item.lv2{padding-left:20px}.tree-item.lv3{padding-left:32px}
+  .tree-item .tree-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tree-item .cnt{margin-left:auto;font-size:10px;color:var(--ink4);flex-shrink:0}
+  .tree-item .car{width:12px;flex-shrink:0;color:var(--ink3);font-size:10px;cursor:pointer;text-align:center;user-select:none}
+  .tree-item .car.leaf{opacity:.45;cursor:default}
+  .tree-item .tree-ops{display:none;align-items:center;gap:2px;margin-left:auto}
+  .tree-item:hover .tree-ops{display:flex}
+  .tree-item:hover .cnt{display:none}
+  .tree-item .tree-ops i{font-style:normal;font-size:11px;color:var(--ink3);padding:0 2px;border-radius:3px;cursor:pointer;line-height:1.2}
+  .tree-item .tree-ops i:hover{color:var(--gold);background:var(--gold-soft)}
+  .tree-item .tree-edit-row,.tree-item .tree-confirm{display:flex;align-items:center;gap:4px;min-width:0;flex:1;font-size:11px}
+  .tree-item .tree-confirm{color:var(--gold);font-size:10px}
+  .tree-item .tree-confirm i,.tree-item .tree-edit-row i{font-style:normal;cursor:pointer;color:var(--gold);padding:0 3px}
+  .tree-input{min-width:0;flex:1;background:var(--bg2);border:1px solid var(--gold-line);border-radius:4px;color:var(--ink);font-size:11px;padding:2px 5px;outline:0}
+  .tree-add{padding:6px 8px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px}
+  .tree-add-hint{font-size:10px;color:var(--ink3);margin-bottom:5px}
   .doc-list-card{display:flex;flex-direction:column;overflow:hidden}
   .doc-list-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
   .doc-list-head .sm-search{display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:6px 10px;flex:1;color:var(--ink4)}

@@ -21,6 +21,9 @@ const fileIcon = (title: string) => {
 };
 
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+const pad = (n: number) => String(n).padStart(2, '0');
+const formatClock = (d: Date) =>
+  `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 
 export const HomePage: React.FC = () => {
   const { navigate, settings } = useApp();
@@ -28,6 +31,18 @@ export const HomePage: React.FC = () => {
   const [docs, setDocs] = useState<PortalDocument[]>([]);
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [updates, setUpdates] = useState<UpdateRecord[]>([]);
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const timer = window.setInterval(tick, 1000);
+    const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -47,13 +62,12 @@ export const HomePage: React.FC = () => {
   const books = (a?.categories || []).filter((c) => c.parent_name === '全部文档' && c.name !== '全部文档').slice(0, 4);
   const topQueries = a?.hot_queries || [];
   const maxQuery = Math.max(1, ...topQueries.map((q) => q.count));
-  const now = new Date();
 
   return (
     <section className="page active" id="page-home">
       <div className="home-hero">
         <div><h1>{settings?.platform_name || '企业知识库工作台'}</h1><p>沉淀企业知识，促进经验共享，助力团队高效协作。</p></div>
-        <div className="page-date"><b>{now.toLocaleString('zh-CN', { hour12: false })}</b>{WEEK[now.getDay()]} · 知识中枢系统</div>
+        <div className="page-date"><b><i className="live-dot" />{formatClock(now)}</b>{WEEK[now.getDay()]} · 知识中枢系统</div>
       </div>
 
       <div className="grid metric-grid">

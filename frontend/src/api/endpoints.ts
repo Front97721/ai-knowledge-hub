@@ -59,6 +59,7 @@ export const api = {
     post<CategoryNode>('/api/portal/categories', body),
   updateCategory: (id: string, body: { name?: string; owner?: string; parent_name?: string }) =>
     patch<CategoryNode>(`/api/portal/categories/${id}`, body),
+  deleteCategory: (id: string) => del<{ ok: boolean; name: string }>(`/api/portal/categories/${id}`),
 
   // 治理与审计
   audit: (limit = 200) => get<AuditLog[]>(`/api/audit?limit=${limit}`),

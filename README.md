@@ -123,7 +123,7 @@ curl http://127.0.0.1:8000/api/audit -H "Authorization: Bearer $TOKEN"
 ## 测试
 
 ```bash
-python -m pytest -q     # 20 项：RRF / 切分 / 网关幂等权限 / API 全链路 / 登录与找回密码
+python -m pytest -q     # 22 项：RRF / 切分 / 网关幂等权限 / API 全链路 / 登录与找回密码 / 分类目录树
 ```
 
 ## 管理页真实交互（前端已全量接线）
@@ -134,8 +134,8 @@ React 版 16 个页面全部通过 `frontend/src/api/endpoints.ts` 读取真实�
 | --- | --- | --- |
 | 登录页 / 找回密码 | `/api/auth/login` `/api/auth/me` `/api/auth/logout` `/api/auth/forgot-password` `/api/auth/reset-password` | 登录（三角色一键登录 / 手动输入 / 记住邮箱）、退出登录、忘记密码三步重置；401 自动回登录页；认证与重置写统一审计 |
 | 首页 / 知识总览 | `/api/portal/analytics` `/api/portal/documents` `/api/portal/approvals` `/api/portal/updates` | 导出知识资产 CSV；点击分类/知识地图跳转分类目录 |
-| 文档中心 | `/api/portal/documents` `/api/portal/documents/{id}/versions` `/api/portal/categories` `/api/audit` | 上传文档（真实入库 + 生成向量切片）、编辑信息/标签/可见范围、行操作菜单与删除、强制草稿→待审核→发布流转（发布后切片激活可检索）、版本历史与变更详情来自统一审计；新建目录；按分类/关键词/状态筛选 |
-| 分类目录 | `/api/portal/categories` `/api/portal/documents` | 新建 / 编辑分类，按分类筛选真实文档 |
+| 文档中心 | `/api/portal/documents` `/api/portal/documents/{id}/versions` `/api/portal/categories` `/api/audit` | 左侧三级目录树（展开/折叠、父子联动筛选、子树文档计数、新建子分类/重命名/删除空分类）；上传文档（真实入库 + 生成向量切片）、编辑信息/标签/可见范围、行操作菜单与删除、强制草稿→待审核→发布流转（发布后切片激活可检索）、版本历史与变更详情来自统一审计；按分类/关键词/状态筛选 |
+| 分类目录 | `/api/portal/categories` `/api/portal/documents` | 树形分类 CRUD（新增子分类、重命名同步文档分类与切片路径、删除空分类），防重名/防成环/删除保护，按分类筛选真实文档 |
 | 权限管理 | `/api/portal/members` `/api/portal/requests` `/api/audit` | 邀请 / 编辑 / 移除成员、批准 / 驳回申请 |
 | 检索分析 | `/api/portal/analytics?period=7d\|30d` | 切换统计周期；点击零结果/热门问题直达问答 |
 | 数据看板 | `/api/portal/analytics?period=7d\|30d` | 切换统计周期（趋势、意图、成本、环比均来自埋点） |

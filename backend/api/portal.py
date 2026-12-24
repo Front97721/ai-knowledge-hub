@@ -27,6 +27,38 @@ DB_TO_FE = {"admin": "admin", "editor": "edit", "viewer": "view", "external": "e
 COLORS = ["#4a7fb5", "#7d5ba8", "#4a8c6a", "#b5564a", "#6b5e51"]
 
 
+def _align_legacy_category_tree(db: Session, tenant_id: str, cats: list[m.Category]) -> None:
+    """把早期与文档分类错位的目录树一次性对齐到与文档一致的三层结构（幂等）。"""
+    by_name = {c.name: c for c in cats}
+    if "流程规范" in by_name and "制度规范" not in by_name:
+        by_name["流程规范"].name = "制度规范"
+        by_name["制度规范"] = by_name.pop("流程规范")
+    for name, parent in {
+        "财务制度": "制度规范", "行政流程": "制度规范",
+        "培训材料": "人力资源", "客户常见问题": "客户资料",
+    }.items():
+        if name in by_name:
+            by_name[name].parent_name = parent
+    for name, parent, owner, order in [
+        ("考勤管理", "制度规范", "张伟", 2),
+        ("人力资源", "全部文档", "张伟", 1),
+        ("入职指引", "人力资源", "张伟", 2),
+        ("客户资料", "全部文档", "陈静", 1),
+    ]:
+        if name not in by_name:
+            c = m.Category(
+                tenant_id=tenant_id, name=name, parent_name=parent,
+                owner=owner, sort_order=order,
+            )
+            db.add(c)
+            by_name[name] = c
+    for name, order in [("制度规范", 1), ("人力资源", 1), ("产品资料", 1), ("客户资料", 1)]:
+        if name in by_name:
+            by_name[name].parent_name = "全部文档"
+            by_name[name].sort_order = order
+    db.flush()
+
+
 def _ensure_seed(db: Session, tenant_id: str) -> None:
     """懒初始化：对已经存在的数据库也补齐管理面数据，无需迁移脚本。"""
     if not db.query(m.MemberProfile).filter(m.MemberProfile.tenant_id == tenant_id).count():
@@ -85,20 +117,25 @@ def _ensure_seed(db: Session, tenant_id: str) -> None:
             )
         )
 
-    if not db.query(m.Category).filter(m.Category.tenant_id == tenant_id).count():
-        cats = [
+    cats = db.query(m.Category).filter(m.Category.tenant_id == tenant_id).all()
+    if not cats:
+        tree = [
             ("全部文档", "", "小寒", 0),
+            ("制度规范", "全部文档", "王强", 1), ("考勤管理", "制度规范", "张伟", 2),
+            ("财务制度", "制度规范", "张伟", 2), ("行政流程", "制度规范", "张伟", 2),
+            ("人力资源", "全部文档", "张伟", 1), ("培训材料", "人力资源", "张伟", 2),
+            ("入职指引", "人力资源", "张伟", 2),
             ("产品资料", "全部文档", "李娜", 1), ("产品介绍", "产品资料", "李娜", 2),
             ("功能手册", "产品资料", "李娜", 2), ("发布说明", "产品资料", "王强", 2),
-            ("流程规范", "全部文档", "王强", 1), ("行政流程", "流程规范", "张伟", 2),
-            ("财务制度", "流程规范", "张伟", 2),
-            ("培训材料", "全部文档", "张伟", 1), ("客户常见问题", "全部文档", "陈静", 1),
+            ("客户资料", "全部文档", "陈静", 1), ("客户常见问题", "客户资料", "陈静", 2),
         ]
-        for name, parent, owner, order in cats:
+        for name, parent, owner, order in tree:
             db.add(m.Category(
                 tenant_id=tenant_id, name=name, parent_name=parent,
                 owner=owner, sort_order=order,
             ))
+    elif any(c.name == "流程规范" for c in cats):
+        _align_legacy_category_tree(db, tenant_id, cats)
 
     if not db.query(m.MetricEvent).filter(
         m.MetricEvent.tenant_id == tenant_id, m.MetricEvent.kind == "chat_daily"
@@ -913,6 +950,21 @@ def save_settings(payload: dict, user: CurrentUser = Depends(require_role("admin
     return {"ok": True, **after}
 
 
+def _category_parent_map(cats: list[m.Category]) -> dict[str, str]:
+    return {c.name: (c.parent_name or "") for c in cats}
+
+
+def _is_category_below(parent_map: dict[str, str], candidate: str, ancestor: str) -> bool:
+    """判断 candidate 是否位于 ancestor 的子树内（含自身），用于防止成环。"""
+    cur, seen = candidate, set()
+    while cur and cur not in seen:
+        if cur == ancestor:
+            return True
+        seen.add(cur)
+        cur = parent_map.get(cur, "")
+    return False
+
+
 @router.get("/categories")
 def list_categories(user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db)):
     _ensure_seed(db, user.tenant_id)
@@ -922,11 +974,19 @@ def list_categories(user: CurrentUser = Depends(get_current_user), db: Session =
         .order_by(m.Category.sort_order, m.Category.id)
         .all()
     )
-    chunks = db.query(m.Chunk).filter(m.Chunk.tenant_id == user.tenant_id, m.Chunk.active.is_(True)).all()
-    doc_total = db.query(func.count(m.Document.id)).filter(m.Document.tenant_id == user.tenant_id).scalar() or 0
+    docs = db.query(m.Document).filter(m.Document.tenant_id == user.tenant_id).all()
+    metas = {
+        x.doc_id: x for x in
+        db.query(m.DocumentMeta).filter(m.DocumentMeta.tenant_id == user.tenant_id).all()
+    }
+    counts: dict[str, int] = {}
+    for d in docs:
+        meta = metas.get(d.id)
+        key = (meta.category if meta and meta.category else _chunk_category(db, d.id)) or "未分类"
+        counts[key] = counts.get(key, 0) + 1
     return [
         {"id": c.id, "name": c.name, "parent_name": c.parent_name, "owner": c.owner,
-         "count": doc_total if c.name == "全部文档" else sum(1 for ch in chunks if c.name in (ch.section_path or ""))}
+         "count": len(docs) if c.name == "全部文档" else counts.get(c.name, 0)}
         for c in rows
     ]
 
@@ -937,17 +997,28 @@ def create_category(payload: dict, user: CurrentUser = Depends(require_role("edi
     name = (payload.get("name") or "").strip()
     if not name:
         raise HTTPException(400, "分类名称不能为空")
-    if db.query(m.Category).filter(m.Category.tenant_id == user.tenant_id, m.Category.name == name).first():
+    if name == "全部文档":
+        raise HTTPException(400, "「全部文档」为系统根目录，不可新建同名分类")
+    existing = db.query(m.Category).filter(m.Category.tenant_id == user.tenant_id).all()
+    if any(c.name == name for c in existing):
         raise HTTPException(400, "分类已存在")
-    parent = payload.get("parent_name") or "全部文档"
+    parent = (payload.get("parent_name") or "全部文档").strip()
+    if not any(c.name == parent for c in existing):
+        raise HTTPException(400, f"上级分类「{parent}」不存在")
+    order = payload.get("sort_order")
+    if order is None:
+        siblings = [c.sort_order for c in existing if c.parent_name == parent]
+        order = max(siblings, default=0) + 1
     c = m.Category(
         tenant_id=user.tenant_id, name=name, parent_name=parent,
-        owner=payload.get("owner") or user.name, sort_order=int(payload.get("sort_order", 1)),
+        owner=payload.get("owner") or user.name, sort_order=int(order),
     )
     db.add(c)
+    db.flush()
     write_audit(
         db, tenant_id=user.tenant_id, actor=user.name, action="新建分类",
-        target=name, detail=f"归属：{parent} · 负责人 {c.owner}", source="doc", after={"name": name},
+        target=name, detail=f"归属：{parent} · 负责人 {c.owner}", source="doc",
+        after={"name": name, "parent_name": parent},
     )
     db.commit()
     return {"id": c.id, "name": c.name, "parent_name": c.parent_name, "owner": c.owner, "count": 0}
@@ -962,13 +1033,37 @@ def update_category(
     c = db.get(m.Category, category_id)
     if not c or c.tenant_id != user.tenant_id:
         raise HTTPException(404, "分类不存在")
+    if c.name == "全部文档":
+        raise HTTPException(400, "系统根目录不可重命名或移动")
+    existing = db.query(m.Category).filter(m.Category.tenant_id == user.tenant_id).all()
+    parent_map = _category_parent_map(existing)
+    new_name = (payload.get("name") or c.name).strip()
+    new_parent = (payload.get("parent_name") or c.parent_name or "全部文档").strip()
+    if new_name != c.name and any(x.name == new_name for x in existing):
+        raise HTTPException(400, "分类名称已存在")
+    if not any(x.name == new_parent for x in existing):
+        raise HTTPException(400, f"上级分类「{new_parent}」不存在")
+    if _is_category_below(parent_map, new_parent, c.name):
+        raise HTTPException(400, "不能将分类移动到自身或其子分类下")
     before = {"name": c.name, "owner": c.owner, "parent_name": c.parent_name}
-    if payload.get("name"):
-        c.name = payload["name"].strip()
+    old_name = c.name
+    c.name = new_name
+    c.parent_name = new_parent
     if payload.get("owner"):
         c.owner = payload["owner"].strip()
-    if payload.get("parent_name"):
-        c.parent_name = payload["parent_name"].strip()
+    if new_name != old_name:
+        db.query(m.DocumentMeta).filter(
+            m.DocumentMeta.tenant_id == user.tenant_id, m.DocumentMeta.category == old_name
+        ).update({m.DocumentMeta.category: new_name}, synchronize_session=False)
+        # 同步切片路径的首段（如「制度规范 > 考勤 > 请假」）
+        chunks = db.query(m.Chunk).filter(
+            m.Chunk.tenant_id == user.tenant_id, m.Chunk.section_path.isnot(None)
+        ).all()
+        for ch in chunks:
+            parts = [p.strip() for p in (ch.section_path or "").split(">")]
+            if parts and parts[0] == old_name:
+                parts[0] = new_name
+                ch.section_path = " > ".join(parts)
     db.flush()
     write_audit(
         db, tenant_id=user.tenant_id, actor=user.name, action="编辑分类",
@@ -977,6 +1072,37 @@ def update_category(
     )
     db.commit()
     return {"id": c.id, "name": c.name, "parent_name": c.parent_name, "owner": c.owner}
+
+
+@router.delete("/categories/{category_id}")
+def delete_category(
+    category_id: str,
+    user: CurrentUser = Depends(require_role("editor")), db: Session = Depends(get_db),
+):
+    _ensure_seed(db, user.tenant_id)
+    c = db.get(m.Category, category_id)
+    if not c or c.tenant_id != user.tenant_id:
+        raise HTTPException(404, "分类不存在")
+    if c.name == "全部文档":
+        raise HTTPException(400, "系统根目录不可删除")
+    children = db.query(m.Category).filter(
+        m.Category.tenant_id == user.tenant_id, m.Category.parent_name == c.name
+    ).count()
+    if children:
+        raise HTTPException(400, f"该分类下还有 {children} 个子分类，请先删除或移动子分类")
+    docs = db.query(m.DocumentMeta).filter(
+        m.DocumentMeta.tenant_id == user.tenant_id, m.DocumentMeta.category == c.name
+    ).count()
+    if docs:
+        raise HTTPException(400, f"该分类下仍有 {docs} 篇文档，请先移动文档")
+    write_audit(
+        db, tenant_id=user.tenant_id, actor=user.name, action="删除分类",
+        target=c.name, detail=f"移除空分类 · 原上级 {c.parent_name}", source="doc",
+        before={"name": c.name, "parent_name": c.parent_name},
+    )
+    db.delete(c)
+    db.commit()
+    return {"ok": True, "name": c.name}
 
 
 @router.get("/updates")

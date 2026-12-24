@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/endpoints';
 import { useApp } from '../context/AppContext';
 import type { AuditLog, CategoryNode, DocumentVersion, PortalDocument } from '../types';
@@ -27,6 +27,43 @@ const fileIcon = (title: string) => {
 const stageLabel = (s: string) => s === 'published' || s === 'active' ? '已发布' : s === 'pending' ? '待审核' : '草稿';
 const parseTags = (s: string) => s.split(/[,，\s]+/).map((x) => x.trim()).filter(Boolean);
 
+interface TreeNode extends CategoryNode {
+  children: TreeNode[];
+  depth: number;
+}
+
+const buildTree = (cats: CategoryNode[]): TreeNode[] => {
+  const map = new Map<string, TreeNode>();
+  cats.forEach((c) => map.set(c.name, { ...c, children: [], depth: 0 }));
+  const below = (candidate: string, ancestor: string) => {
+    let cur = candidate;
+    const seen = new Set<string>();
+    while (cur && !seen.has(cur)) {
+      if (cur === ancestor) return true;
+      seen.add(cur);
+      cur = map.get(cur)?.parent_name || '';
+    }
+    return false;
+  };
+  const roots: TreeNode[] = [];
+  cats.forEach((c) => {
+    const node = map.get(c.name)!;
+    const parent = c.parent_name ? map.get(c.parent_name) : undefined;
+    if (parent && parent !== node && !below(parent.name, c.name)) parent.children.push(node);
+    else roots.push(node);
+  });
+  const walk = (nodes: TreeNode[], depth: number) => nodes.forEach((n) => {
+    n.depth = depth;
+    walk(n.children, depth + 1);
+  });
+  walk(roots, 0);
+  return roots;
+};
+
+const collectNames = (node: TreeNode): string[] => [
+  node.name, ...node.children.flatMap(collectNames),
+];
+
 interface DocForm {
   title: string; category: string; source_type: string; owner: string;
   visibility: string; tags: string; content: string;
@@ -47,8 +84,10 @@ export const DocsPage: React.FC = () => {
   const [treeSel, setTreeSel] = useState('全部文档');
   const [stageFilter, setStageFilter] = useState('all');
   const [cats, setCats] = useState<CategoryNode[]>([]);
-  const [newCat, setNewCat] = useState('');
-  const [showCatInput, setShowCatInput] = useState(false);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [treeInit, setTreeInit] = useState(false);
+  const [catForm, setCatForm] = useState<{ mode: 'add' | 'rename'; parent: string; targetId?: string; value: string } | null>(null);
+  const [delCat, setDelCat] = useState<TreeNode | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [showUpload, setShowUpload] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
@@ -76,6 +115,27 @@ export const DocsPage: React.FC = () => {
     else setVersions([]);
   }, [selected?.id]);
 
+  const tree = useMemo(() => buildTree(cats), [cats]);
+  const treeFlat = useMemo(() => new Map(tree.flatMap((root) => {
+    const out: Array<[string, TreeNode]> = [];
+    const walk = (n: TreeNode) => { out.push([n.name, n]); n.children.forEach(walk); };
+    walk(root);
+    return out;
+  })), [tree]);
+
+  useEffect(() => {
+    if (!treeInit && cats.length) {
+      setExpanded(Object.fromEntries(cats.map((c) => [c.name, true])));
+      setTreeInit(true);
+    }
+  }, [cats, treeInit]);
+
+  const selectedNames = useMemo(() => {
+    if (treeSel === '全部文档') return null;
+    const node = treeFlat.get(treeSel);
+    return node ? new Set(collectNames(node)) : new Set([treeSel]);
+  }, [treeSel, treeFlat]);
+
   const refresh = useCallback(() => {
     bumpAudit(); load();
     if (selected?.id) api.documentVersions(selected.id).then(setVersions).catch(() => setVersions([]));
@@ -95,13 +155,39 @@ export const DocsPage: React.FC = () => {
     } catch (e: any) { toast(e.message || '操作失败'); setMenuFor(null); }
   };
 
-  const addCategory = async () => {
-    if (!newCat.trim()) return;
+  const startAdd = (parent?: string) =>
+    setCatForm({ mode: 'add', parent: parent || treeSel || '全部文档', value: '' });
+  const startRename = (node: TreeNode) =>
+    setCatForm({ mode: 'rename', parent: node.parent_name, targetId: node.id, value: node.name });
+
+  const submitCat = async () => {
+    if (!catForm) return;
+    const name = catForm.value.trim();
+    if (!name) return toast('请输入分类名称');
     try {
-      await api.createCategory({ name: newCat.trim(), parent_name: treeSel === '全部文档' ? '全部文档' : treeSel });
-      toast(`分类「${newCat.trim()}」已创建`);
-      setNewCat(''); setShowCatInput(false); refresh();
-    } catch (e: any) { toast(e.message || '创建失败'); }
+      if (catForm.mode === 'add') {
+        await api.createCategory({ name, parent_name: catForm.parent });
+        setExpanded((p) => ({ ...p, [catForm.parent]: true, [name]: true }));
+        setTreeSel(name);
+        toast(`分类「${name}」已创建于「${catForm.parent}」下`);
+      } else if (catForm.targetId) {
+        if (name === catForm.value) return setCatForm(null);
+        await api.updateCategory(catForm.targetId, { name });
+        if (treeSel === catForm.value) setTreeSel(name);
+        toast(`分类已重命名为「${name}」`);
+      }
+      setCatForm(null); refresh();
+    } catch (e: any) { toast(e.message || '操作失败'); }
+  };
+
+  const removeCat = async (node: TreeNode) => {
+    try {
+      await api.deleteCategory(node.id);
+      if (treeSel === node.name) setTreeSel('全部文档');
+      setDelCat(null);
+      toast(`分类「${node.name}」已删除`);
+      refresh();
+    } catch (e: any) { toast(e.message || '删除失败'); setDelCat(null); }
   };
 
   const openUpload = () => { setForm(emptyForm(cats)); setShowUpload(true); };
@@ -180,14 +266,63 @@ export const DocsPage: React.FC = () => {
   const filtered = docs.filter((d) => {
     const kw = keyword.toLowerCase();
     if (kw && ![d.title, d.category || '', d.owner || '', ...(d.tags || [])].some((x) => x.toLowerCase().includes(kw))) return false;
-    if (treeSel !== '全部文档' && d.category !== treeSel) return false;
+    if (selectedNames && !selectedNames.has(d.category || '未分类')) return false;
     if (stageFilter === 'published' && d.stage !== 'published' && d.stage !== 'active') return false;
     if (stageFilter !== 'all' && stageFilter !== 'published' && d.stage !== stageFilter) return false;
     return true;
   });
+
+  useEffect(() => {
+    if (selected && !filtered.some((d) => d.id === selected.id)) {
+      setSelected(filtered[0] || null);
+    }
+  }, [treeSel, stageFilter, keyword, docs]);
   const fi = selected ? fileIcon(selected.title) : { c: 'f-w', t: 'W' };
   const canSubmit = selected?.stage === 'draft';
   const canPublish = selected?.stage === 'pending';
+
+  const renderNode = (node: TreeNode) => {
+    const hasKids = node.children.length > 0;
+    const open = expanded[node.name] !== false;
+    const isRoot = node.name === '全部文档';
+    const names = new Set(collectNames(node));
+    const count = docs.filter((d) => names.has(d.category || '未分类')).length;
+    const isEditing = catForm?.mode === 'rename' && catForm.targetId === node.id;
+    const isConfirmDel = delCat?.id === node.id;
+    return (
+      <React.Fragment key={node.id}>
+        <div className={`tree-item ${treeSel === node.name ? 'active' : ''}`}
+          style={{ paddingLeft: 6 + node.depth * 15 }}
+          onClick={() => { setTreeSel(node.name); setDelCat(null); }}>
+          <span className={`car ${hasKids ? '' : 'leaf'}`} onClick={(e) => {
+            e.stopPropagation();
+            if (hasKids) setExpanded((p) => ({ ...p, [node.name]: !open }));
+          }}>{hasKids ? (open ? '▾' : '▸') : '·'}</span>
+          {isEditing
+            ? <span className="tree-edit-row" onClick={(e) => e.stopPropagation()}>
+                <input className="tree-input" autoFocus value={catForm?.value || ''}
+                  onChange={(e) => setCatForm(catForm ? { ...catForm, value: e.target.value } : null)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') submitCat(); if (e.key === 'Escape') setCatForm(null); }} />
+                <i title="保存" onClick={submitCat}>✓</i>
+              </span>
+            : isConfirmDel
+              ? <span className="tree-confirm" onClick={(e) => e.stopPropagation()}>
+                  删除「{node.name}」？<i onClick={() => removeCat(node)}>是</i><i onClick={() => setDelCat(null)}>否</i>
+                </span>
+              : <>
+                  <span className="tree-name">{node.name}</span>
+                  <span className="cnt">{count}</span>
+                  <span className="tree-ops">
+                    <i title="新建子分类" onClick={(e) => { e.stopPropagation(); startAdd(node.name); }}>＋</i>
+                    {!isRoot && <i title="重命名" onClick={(e) => { e.stopPropagation(); startRename(node); }}>✎</i>}
+                    {!isRoot && <i title="删除分类" onClick={(e) => { e.stopPropagation(); setDelCat(node); }}>×</i>}
+                  </span>
+                </>}
+        </div>
+        {hasKids && open && node.children.map(renderNode)}
+      </React.Fragment>
+    );
+  };
 
   const renderForm = (isEdit: boolean) => (
     <>
@@ -228,21 +363,17 @@ export const DocsPage: React.FC = () => {
 
       <div className="doc-center">
         <div className="card tree-card">
-          <div className="tree-title"><Icon paths={ICONS.book} />文档目录<span className="add" onClick={() => setShowCatInput((v) => !v)}>＋</span></div>
-          {showCatInput && <div style={{ display: 'flex', gap: 4, padding: '4px 8px' }}>
-            <input value={newCat} onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addCategory(); }}
-              placeholder="新分类名称" style={{ minWidth: 0, flex: 1, fontSize: 11 }} />
-            <button className="btn btn-sm btn-gold" onClick={addCategory}>建</button>
-          </div>}
-          <div className={`tree-item ${treeSel === '全部文档' ? 'active' : ''}`} onClick={() => setTreeSel('全部文档')}>
-            全部文档<span className="cnt">{docs.length}</span>
-          </div>
-          {cats.filter((t) => t.name !== '全部文档').map((t) => (
-            <div key={t.id} className={`tree-item ${t.parent_name && t.parent_name !== '全部文档' ? 'lv2' : ''} ${treeSel === t.name ? 'active' : ''}`}
-              onClick={() => setTreeSel(t.name)}>
-              {t.name}<span className="cnt">{t.count}</span>
+          <div className="tree-title"><Icon paths={ICONS.book} />文档目录<span className="add" title={`在「${treeSel}」下新建子分类`} onClick={() => startAdd()}>＋</span></div>
+          {catForm?.mode === 'add' && <div className="tree-add">
+            <div className="tree-add-hint">上级：{catForm.parent}</div>
+            <div style={{ display: 'flex', gap: 4 }}>
+              <input className="tree-input" autoFocus value={catForm.value} placeholder="新分类名称"
+                onChange={(e) => setCatForm({ ...catForm, value: e.target.value })}
+                onKeyDown={(e) => { if (e.key === 'Enter') submitCat(); if (e.key === 'Escape') setCatForm(null); }} />
+              <button className="btn btn-sm btn-gold" onClick={submitCat}>建</button>
             </div>
-          ))}
+          </div>}
+          {tree.map(renderNode)}
         </div>
 
         <div className="card doc-list-card">
