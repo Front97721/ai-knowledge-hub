@@ -71,10 +71,11 @@ export const resetPassword = (email: string, code: string, newPassword: string) 
 
 async function rawFetch(path: string, options: RequestInit = {}): Promise<Response> {
   const token = getToken();
+  const isForm = options.body instanceof FormData;
   const resp = await fetch(path, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
+      ...(isForm ? {} : { 'Content-Type': 'application/json' }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
@@ -110,6 +111,8 @@ export const patch = <T = unknown>(path: string, body: unknown) =>
 export const put = <T = unknown>(path: string, body: unknown) =>
   api<T>(path, { method: 'PUT', body: JSON.stringify(body) });
 export const del = <T = unknown>(path: string) => api<T>(path, { method: 'DELETE' });
+export const uploadForm = <T = unknown>(path: string, form: FormData) =>
+  api<T>(path, { method: 'POST', body: form });
 
 /** 流式读取 /api/chat 的 SSE 事件，逐条回调。 */
 export async function streamChat(

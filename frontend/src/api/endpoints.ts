@@ -1,5 +1,5 @@
 /** 类型化 API 端点：页面只依赖这一层，不直接拼 URL。 */
-import { del, forgotPassword, get, loginRequest, patch, post, put, resetPassword } from './client';
+import { del, forgotPassword, get, loginRequest, patch, post, put, resetPassword, uploadForm } from './client';
 import type {
   Analytics, Approval, AuditLog, CategoryNode, Connector, GraphData, JoinRequest, Member,
   DocumentVersion, MetricsOverview, PlatformSettings, PortalDocument, Skill, ToolSpec, UpdateRecord, User, Workflow, WorkflowDag, WorkflowRun,
@@ -29,6 +29,8 @@ export const api = {
   connectors: () => get<Connector[]>('/api/portal/connectors'),
   syncConnector: (id: string) => post(`/api/portal/connectors/${id}/sync`),
   documents: () => get<PortalDocument[]>('/api/portal/documents'),
+  uploadDocument: (form: FormData) => uploadForm<PortalDocument>('/api/portal/documents/upload', form),
+  originalUrl: (id: string) => `/api/portal/documents/${id}/original`,
   createDocument: (body: {
     title: string; category?: string; source_type?: string; owner?: string;
     visibility?: string; tags?: string[]; content?: string;

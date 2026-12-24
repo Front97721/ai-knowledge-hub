@@ -81,6 +81,7 @@ frontend/
 
 | 链路 | 代码 | 面试可讲的点 |
 |---|---|---|
+| 上传解析 → 正文编辑 → 语义切分 → 审核发布 | `backend/ingestion/parser.py`、`service.py`、`chunker.py`、`backend/api/portal.py` | 文件解析为结构化 Markdown、原件留档可下载、正文变更重建切片、内容哈希增量、已发布改正文回退草稿 |
 | 连接器 → 解析 → 切分 → 入库 | `backend/ingestion/` | 标题层级保留章节路径、表格独立成块、200 字符重叠、内容哈希增量更新 |
 | 混合检索 | `backend/retrieval/` | BM25 与向量双路召回；`fusion.py` 里 RRF 只用排名、免归一化 |
 | RAG 问答 | `backend/rag/` | 受约束 Prompt、检索内容与问题分隔、SSE 首帧给引用、Mock LLM 离线可跑 |
@@ -93,7 +94,7 @@ frontend/
 ## 三个难点在代码里怎么讲
 
 1. **为什么用 RRF**：`backend/retrieval/fusion.py` —— 余弦相似度 0–1，BM25 无上界，加权求和要归一化且阈值难调；RRF 用 `1/(k+rank)`，k=60，鲁棒免调参。
-2. **语义切分怎么避免断裂**：`backend/ingestion/chunker.py` —— 按标题层级保留 `section_path`，表格单独成块，块间重叠 200 字符，每块算 hash 做增量更新。
+2. **语义切分怎么避免断裂**：`backend/ingestion/chunker.py` + `parser.py` + `service.py` —— 上传的 md/txt/docx/pdf 统一解析为结构化 Markdown（docx 用标准库解析标题与表格，pdf 按页保留页码，原件留档在 `data/uploads/`）；按标题层级保留 `section_path`、分类前缀与 `> 表格` 后缀，表格独立成块、块间重叠 200 字符、内容哈希不变则跳过重建。在线编辑正文同样走 `rebuild_chunks`，已发布文档改正文自动回退草稿，避免绕过审核直接改动线上检索结果。
 3. **AI 写库三重保险**：`backend/mcp/gateway.py` + `backend/agent/graph.py` —— Schema 校验、幂等键去重、人工审核中断；每次调用都写 `tool_call_log` 与审计，出问题可追溯。
 
 ## 演示脚本（对应原型交互）
@@ -123,7 +124,7 @@ curl http://127.0.0.1:8000/api/audit -H "Authorization: Bearer $TOKEN"
 ## 测试
 
 ```bash
-python -m pytest -q     # 22 项：RRF / 切分 / 网关幂等权限 / API 全链路 / 登录与找回密码 / 分类目录树
+python -m pytest -q     # 26 项：RRF / 切分 / 网关幂等权限 / API 全链路 / 登录与找回密码 / 分类目录树 / 上传解析闭环
 ```
 
 ## 管理页真实交互（前端已全量接线）
@@ -134,7 +135,7 @@ React 版 16 个页面全部通过 `frontend/src/api/endpoints.ts` 读取真实�
 | --- | --- | --- |
 | 登录页 / 找回密码 | `/api/auth/login` `/api/auth/me` `/api/auth/logout` `/api/auth/forgot-password` `/api/auth/reset-password` | 登录（三角色一键登录 / 手动输入 / 记住邮箱）、退出登录、忘记密码三步重置；401 自动回登录页；认证与重置写统一审计 |
 | 首页 / 知识总览 | `/api/portal/analytics` `/api/portal/documents` `/api/portal/approvals` `/api/portal/updates` | 导出知识资产 CSV；点击分类/知识地图跳转分类目录 |
-| 文档中心 | `/api/portal/documents` `/api/portal/documents/{id}/versions` `/api/portal/categories` `/api/audit` | 左侧三级目录树（展开/折叠、父子联动筛选、子树文档计数、新建子分类/重命名/删除空分类）；上传文档（真实入库 + 生成向量切片）、编辑信息/标签/可见范围、行操作菜单与删除、强制草稿→待审核→发布流转（发布后切片激活可检索）、版本历史与变更详情来自统一审计；按分类/关键词/状态筛选 |
+| 文档中心 | `/api/portal/documents` `/api/portal/documents/upload` `/api/portal/documents/{id}/original` `/api/portal/documents/{id}/versions` `/api/portal/categories` `/api/audit` | 左侧三级目录树（展开/折叠、父子联动筛选、子树计数、新建子分类/重命名/删除空分类）；「上传文件并解析」支持 md/txt/docx/pdf（≤10MB），原件落 `data/uploads/` 可下载，解析为 Markdown 后自动打开正文编辑器校对；「新建空白文档」直接编写 Markdown 正文；保存正文按标题层级与表格重建语义切片（内容哈希增量），已发布正文变更回退草稿待重审；草稿→待审→发布流转控制 `Chunk.active`；版本历史与变更详情来自统一审计；按分类/关键词/状态筛选 |
 | 分类目录 | `/api/portal/categories` `/api/portal/documents` | 树形分类 CRUD（新增子分类、重命名同步文档分类与切片路径、删除空分类），防重名/防成环/删除保护，按分类筛选真实文档 |
 | 权限管理 | `/api/portal/members` `/api/portal/requests` `/api/audit` | 邀请 / 编辑 / 移除成员、批准 / 驳回申请 |
 | 检索分析 | `/api/portal/analytics?period=7d\|30d` | 切换统计周期；点击零结果/热门问题直达问答 |

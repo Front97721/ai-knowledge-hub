@@ -67,6 +67,7 @@ export interface PortalDocument {
   content?: string;
   chunk_count?: number;
   active_chunks?: number;
+  original_filename?: string;
   stage: DocStage;
   version: string;
   updated_at: string;

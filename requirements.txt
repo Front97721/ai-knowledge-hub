@@ -11,6 +11,9 @@ python-multipart>=0.0.9
 pytest>=8.0
 httpx>=0.26
 
+# 可选：PDF 上传解析（未安装时 md/txt/docx 仍可解析，上传 PDF 会返回 400 提示）
+# pymupdf>=1.24
+
 # 可选：接真实模型时安装并配置 .env
 # openai>=1.30
 # langgraph>=0.1        # 未安装时自动降级为内置状态机

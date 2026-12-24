@@ -103,6 +103,63 @@ def ingest_text(
     return IngestResult(doc.id, status, len(chunks), doc.version)
 
 
+def rebuild_chunks(
+    db: Session,
+    *,
+    doc: m.Document,
+    content: str,
+    category: str = "",
+    pages: list[tuple[int, str]] | None = None,
+) -> int:
+    """按正文重建文档切片：内容哈希不变则增量跳过，变更则软失效旧块并批量向量化。
+
+    返回新增切片数；0 表示内容未变、未重建。切片 active 由文档状态决定，
+    草稿/待审核不进入检索，发布时再统一激活。
+    """
+    content = (content or "").strip()
+    content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    has_chunks = db.query(m.Chunk.id).filter(m.Chunk.doc_id == doc.id).first() is not None
+    if doc.content_hash == content_hash and has_chunks:
+        return 0
+
+    specs: list[tuple[int, list]] = []
+    if pages:
+        for page_no, page_text in pages:
+            chunks = semantic_chunk(page_text, source=doc.source_url, page=page_no)
+            if chunks:
+                specs.append((page_no, chunks))
+    else:
+        chunks = semantic_chunk(content, source=doc.source_url)
+        if chunks:
+            specs.append((0, chunks))
+
+    flat = [c for _, cs in specs for c in cs]
+    vectors = get_embedder().embed_batch([c.content for c in flat]) if flat else []
+    db.query(m.Chunk).filter(m.Chunk.doc_id == doc.id).delete(synchronize_session=False)
+    active = doc.status == "active"
+    idx = 0
+    for page_no, cs in specs:
+        for c in cs:
+            section = f"{category} > {c.section_path}" if (category and c.section_path) else (c.section_path or category or "")
+            db.add(
+                m.Chunk(
+                    tenant_id=doc.tenant_id,
+                    kb_id=doc.kb_id,
+                    doc_id=doc.id,
+                    section_path=section,
+                    content=c.content,
+                    embedding=vectors[idx],
+                    token_count=c.token_count,
+                    hash=c.hash,
+                    page=page_no,
+                    active=active,
+                )
+            )
+            idx += 1
+    doc.content_hash = content_hash
+    return len(flat)
+
+
 def ingest_connector(
     db: Session,
     *,

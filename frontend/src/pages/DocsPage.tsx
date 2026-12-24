@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { getToken } from '../api/client';
 import { api } from '../api/endpoints';
 import { useApp } from '../context/AppContext';
 import type { AuditLog, CategoryNode, DocumentVersion, PortalDocument } from '../types';
@@ -90,6 +91,9 @@ export const DocsPage: React.FC = () => {
   const [delCat, setDelCat] = useState<TreeNode | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [showUpload, setShowUpload] = useState(false);
+  const [uploadMode, setUploadMode] = useState<'file' | 'blank'>('file');
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [form, setForm] = useState<DocForm>(emptyForm([]));
   const [tagInput, setTagInput] = useState('');
@@ -190,10 +194,13 @@ export const DocsPage: React.FC = () => {
     } catch (e: any) { toast(e.message || '删除失败'); setDelCat(null); }
   };
 
-  const openUpload = () => { setForm(emptyForm(cats)); setShowUpload(true); };
+  const openUpload = () => {
+    setForm(emptyForm(cats)); setUploadMode('file'); setUploadFile(null); setShowUpload(true);
+  };
   const openEdit = (d?: PortalDocument) => {
     const t = d || selected;
     if (!t) return;
+    if (d) setSelected(d);
     setForm({
       title: t.title, category: t.category || '未分类', source_type: t.source_type,
       owner: t.owner || '', visibility: t.visibility || 'role',
@@ -215,8 +222,44 @@ export const DocsPage: React.FC = () => {
     } catch (e: any) { toast(e.message || '创建失败'); }
   };
 
+  const submitUpload = async () => {
+    if (!uploadFile) return toast('请先选择要上传的文件');
+    const fd = new FormData();
+    fd.append('file', uploadFile);
+    fd.append('category', form.category);
+    fd.append('owner', form.owner.trim());
+    fd.append('visibility', form.visibility);
+    fd.append('tags', parseTags(form.tags).join(','));
+    try {
+      setUploading(true);
+      const created = await api.uploadDocument(fd);
+      setSelected(created); setShowUpload(false); refresh();
+      toast(`已解析 ${created.chunk_count || 0} 个语义切片，请校对正文`);
+      openEdit(created);
+    } catch (e: any) { toast(e.message || '上传解析失败'); }
+    finally { setUploading(false); }
+  };
+
+  const downloadOriginal = async (d: PortalDocument) => {
+    try {
+      const token = getToken();
+      const resp = await fetch(api.originalUrl(d.id), {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!resp.ok) throw new Error('下载原件失败');
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = d.original_filename || d.title;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      toast(`原件「${d.original_filename}」已开始下载`);
+    } catch (e: any) { toast(e.message || '下载原件失败'); }
+  };
+
   const submitEdit = async () => {
     if (!selected) return;
+    const wasPublished = selected.stage === 'published' || selected.stage === 'active';
     try {
       const updated = await api.updateDocument(selected.id, {
         title: form.title.trim(), category: form.category, source_type: form.source_type,
@@ -224,7 +267,9 @@ export const DocsPage: React.FC = () => {
         tags: parseTags(form.tags), content: form.content.trim(),
       });
       setSelected(updated); setShowEdit(false); refresh();
-      toast('文档信息已保存并写入审计');
+      toast(wasPublished && updated.stage === 'draft'
+        ? '正文已重建切片并回退草稿，需重新提交审核'
+        : `已保存，当前 ${updated.chunk_count || 0} 个语义切片`);
     } catch (e: any) { toast(e.message || '保存失败'); }
   };
 
@@ -347,10 +392,12 @@ export const DocsPage: React.FC = () => {
         </div>
       </div>
       <div className="field"><label>标签（逗号分隔）</label><input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="制度, 高频问答" /></div>
-      <div className="field"><label>正文 / 摘要（用于生成检索切片）</label>
-        <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={4} placeholder="粘贴正文或摘要，保存后自动更新向量切片" />
+      <div className="field"><label>正文（Markdown，按标题层级与表格重建语义切片）</label>
+        <textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={8} placeholder="# 一级标题&#10;&#10;正文段落…&#10;&#10;| 字段 | 说明 |&#10;|---|---|" />
       </div>
-      <p className="form-note">{isEdit ? '修改标题、分类、标签或正文都会写入统一审计，并同步更新向量切片。' : '创建后为草稿状态，生成 1 个向量切片；提交审核并发布后才参与 RAG 检索。'}</p>
+      <p className="form-note">{isEdit
+        ? '保存正文会按标题层级与表格重建语义切片并写入审计；已发布文档改正文将回退草稿，需重新审核。'
+        : '创建后为草稿状态，正文按标题层级自动切分；提交审核并发布后才参与 RAG 检索。'}</p>
     </>
   );
 
@@ -358,7 +405,7 @@ export const DocsPage: React.FC = () => {
     <section className="page active" id="page-docs">
       <div className="page-head">
         <div><h1><span className="bar" />文档中心</h1><p>统一文档 CRUD、分类、版本控制、审核流转与 RBAC 可见范围 · 全部落库留痕</p></div>
-        <button className="btn btn-gold" onClick={openUpload}><Icon paths={ICONS.plus} />上传文档</button>
+        <button className="btn btn-gold" onClick={openUpload}><Icon paths={ICONS.plus} />上传 / 新建文档</button>
       </div>
 
       <div className="doc-center">
@@ -398,7 +445,8 @@ export const DocsPage: React.FC = () => {
                       <td>
                         <button className="row-menu-btn" onClick={(e) => { e.stopPropagation(); setSelected(d); setMenuFor(menuFor === d.id ? null : d.id); }}>···</button>
                         {menuFor === d.id && <div className="doc-menu" onClick={(e) => e.stopPropagation()}>
-                          <button onClick={() => openEdit(d)}>编辑信息</button>
+                          <button onClick={() => openEdit(d)}>编辑正文 / 信息</button>
+                          {d.original_filename && <button onClick={() => { setMenuFor(null); downloadOriginal(d); }}>下载留档原件</button>}
                           <button onClick={() => changeStage('upload', d.id)}>上传新版本</button>
                           <button onClick={() => changeStage('submit', d.id)}>提交审核</button>
                           <button onClick={() => changeStage('publish', d.id)}>发布版本</button>
@@ -440,6 +488,7 @@ export const DocsPage: React.FC = () => {
             <div className="dd-kv"><span>所属分类</span><b>{selected?.category || '未分类'}</b></div>
             <div className="dd-kv"><span>维护人</span><b>{selected?.owner || '—'}</b></div>
             <div className="dd-kv"><span>向量切片</span><b>{selected?.active_chunks || 0} / {selected?.chunk_count || 0} 已激活</b></div>
+            {selected?.original_filename && <div className="dd-kv"><span>留档原件</span><b><a className="lnk" onClick={() => downloadOriginal(selected)}>{selected.original_filename}</a></b></div>}
             <div className="dd-kv"><span>可见范围</span>
               <select value={selected?.visibility || 'role'} onChange={(e) => setVisibility(e.target.value)}>
                 {Object.entries(VISIBILITY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -513,10 +562,46 @@ export const DocsPage: React.FC = () => {
 
       {showUpload && <div className="modal-mask open" onClick={() => setShowUpload(false)}>
         <div className="modal" onClick={(e) => e.stopPropagation()}>
-          <div className="modal-head"><h3>上传文档</h3><span className="modal-x" onClick={() => setShowUpload(false)}>×</span></div>
-          <div className="modal-body">{renderForm(false)}</div>
+          <div className="modal-head"><h3>上传 / 新建文档</h3><span className="modal-x" onClick={() => setShowUpload(false)}>×</span></div>
+          <div className="modal-tabs">
+            <button className={uploadMode === 'file' ? 'active' : ''} onClick={() => setUploadMode('file')}>上传文件并解析</button>
+            <button className={uploadMode === 'blank' ? 'active' : ''} onClick={() => setUploadMode('blank')}>新建空白文档</button>
+          </div>
+          <div className="modal-body">
+            {uploadMode === 'file' ? <>
+              <div className="field"><label>选择文件（md / txt / docx / pdf，≤10 MB）</label>
+                <label className="upload-drop"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) setUploadFile(f); }}>
+                  <input type="file" accept=".md,.markdown,.txt,.docx,.pdf" style={{ display: 'none' }}
+                    onChange={(e) => setUploadFile(e.target.files?.[0] || null)} />
+                  <Icon paths={ICONS.upload} size={20} />
+                  <b>{uploadFile ? uploadFile.name : '点击选择或拖拽文件到此处'}</b>
+                  <span>{uploadFile ? `${(uploadFile.size / 1024).toFixed(1)} KB` : '自动解析标题层级与表格，原件留档可下载'}</span>
+                </label>
+              </div>
+              <div className="form-grid">
+                <div className="field"><label>所属分类</label>
+                  <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                    {cats.filter((c) => c.name !== '全部文档').map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
+                  </select>
+                </div>
+                <div className="field"><label>维护人</label><input value={form.owner} onChange={(e) => setForm({ ...form, owner: e.target.value })} placeholder="默认当前用户" /></div>
+                <div className="field" style={{ gridColumn: '1 / -1' }}><label>可见范围</label>
+                  <select value={form.visibility} onChange={(e) => setForm({ ...form, visibility: e.target.value })}>
+                    {Object.entries(VISIBILITY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="field"><label>标签（逗号分隔）</label><input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="制度, 高频问答" /></div>
+              <p className="form-note">上传后自动解析为结构化 Markdown 并生成语义切片，原件留档；随后在编辑器中校对正文，再走草稿 → 待审 → 发布。</p>
+            </> : renderForm(false)}
+          </div>
           <div className="modal-foot"><button className="btn" onClick={() => setShowUpload(false)}>取消</button>
-            <button className="btn btn-gold" onClick={submitCreate}>创建并解析</button></div>
+            {uploadMode === 'file'
+              ? <button className="btn btn-gold" disabled={uploading} onClick={submitUpload}>{uploading ? '解析中…' : '上传并解析'}</button>
+              : <button className="btn btn-gold" onClick={submitCreate}>创建并解析</button>}
+          </div>
         </div>
       </div>}
 

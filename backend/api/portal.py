@@ -6,18 +6,26 @@ from __future__ import annotations
 
 import hashlib
 import random
+import shutil
 from datetime import timedelta
+from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.audit.service import write_audit
 from backend.auth.deps import CurrentUser, get_current_user, require_role
 from backend.auth.security import hash_password
+from backend.config import DATA_DIR
 from backend.db import models as m
 from backend.db.base import get_db
+from backend.ingestion.parser import ParseError, parse_file
+from backend.ingestion.service import rebuild_chunks
+
+UPLOAD_DIR = DATA_DIR / "uploads"
 
 router = APIRouter(prefix="/api/portal", tags=["管理面"])
 
@@ -421,6 +429,21 @@ def _ensure_meta(db: Session, d: m.Document) -> m.DocumentMeta:
     return meta
 
 
+def _original_filename(d: m.Document) -> str:
+    """从 upload://<doc_id>/<filename> 还原原件名；非上传文档返回空。"""
+    if not (d.source_url or "").startswith("upload://"):
+        return ""
+    return Path(d.source_url.split("/", 3)[-1]).name
+
+
+def _original_path(tenant_id: str, doc_id: str) -> Path | None:
+    folder = UPLOAD_DIR / tenant_id / doc_id
+    if not folder.is_dir():
+        return None
+    files = [p for p in folder.iterdir() if p.is_file()]
+    return files[0] if files else None
+
+
 def _doc_out(db: Session, d: m.Document) -> dict:
     meta = _ensure_meta(db, d)
     chunk_count = db.query(func.count(m.Chunk.id)).filter(m.Chunk.doc_id == d.id).scalar() or 0
@@ -443,6 +466,7 @@ def _doc_out(db: Session, d: m.Document) -> dict:
         "version": f"{d.version}.0" if d.version < 10 else str(d.version),
         "updated_at": d.updated_at.strftime("%Y-%m-%d %H:%M") if d.updated_at else "",
         "chunk_count": chunk_count, "active_chunks": active_chunks,
+        "original_filename": _original_filename(d),
     }
 
 
@@ -487,38 +511,105 @@ def create_document(
     if not kb:
         raise HTTPException(400, "请先创建知识库")
     category = (payload.get("category") or "未分类").strip()
-    content = (payload.get("content") or f"{title} · {category} · 新建文档待补充正文").strip()
+    content = (payload.get("content") or f"# {title}\n\n{category} · 新建文档待补充正文").strip()
     tags = payload.get("tags") if isinstance(payload.get("tags"), list) else []
     visibility = payload.get("visibility") if payload.get("visibility") in VISIBILITIES else "role"
     d = m.Document(
         tenant_id=user.tenant_id, kb_id=kb.id, title=title,
         source_url=f"local://{uuid4()}", source_type=(payload.get("source_type") or "local").strip(),
-        content_hash=hashlib.sha256(content.encode()).hexdigest(),
-        status="draft", version=1,
+        content_hash="", status="draft", version=1,
     )
     db.add(d)
     db.flush()
-    from backend.ingestion.embeddings import get_embedder
-    db.add(m.Chunk(
-        tenant_id=user.tenant_id, kb_id=kb.id, doc_id=d.id,
-        section_path=category, content=content,
-        embedding=get_embedder().embed(f"{category} {content}"),
-        token_count=len(content) // 2,
-        hash=hashlib.sha256(content.encode()).hexdigest(), page=1, active=False,
-    ))
     db.add(m.DocumentMeta(
         doc_id=d.id, tenant_id=user.tenant_id,
         owner=(payload.get("owner") or user.name).strip(),
         visibility=visibility, category=category,
         tags=[str(t).strip() for t in tags if str(t).strip()], content=content,
     ))
+    n_chunks = rebuild_chunks(db, doc=d, content=content, category=category)
     _write_doc_audit(
         db, tenant_id=user.tenant_id, actor=user.name, action="上传文档", target=title,
-        detail=f"新建文档 · 分类 {category} · 生成 1 个切片（草稿，发布后可检索）", doc_id=d.id,
-        after={"stage": "draft", "version": 1, "category": category, "visibility": visibility},
+        detail=f"新建文档 · 分类 {category} · 语义切分 {n_chunks} 个切片（草稿，发布后可检索）", doc_id=d.id,
+        after={"stage": "draft", "version": 1, "category": category, "visibility": visibility, "chunks": n_chunks},
     )
     db.commit()
     return _doc_out(db, d)
+
+
+@router.post("/documents/upload", status_code=201)
+async def upload_document(
+    file: UploadFile = File(...),
+    category: str = Form("未分类"),
+    owner: str = Form(""),
+    visibility: str = Form("role"),
+    tags: str = Form(""),
+    user: CurrentUser = Depends(require_role("editor")),
+    db: Session = Depends(get_db),
+):
+    """上传真实文件 → 解析为结构化 Markdown → 原件留档 → 语义切分生成草稿。
+
+    支持 md / txt / docx / pdf；解析后的正文进入 DocumentMeta.content，
+    前端可直接校对编辑，再走草稿→待审→发布状态机。
+    """
+    raw = await file.read()
+    try:
+        content, parser, pages = parse_file(file.filename or "", raw)
+    except ParseError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    title = Path(file.filename or "").stem.strip()
+    if not title:
+        raise HTTPException(400, "文件名不能为空")
+    if db.query(m.Document).filter(m.Document.tenant_id == user.tenant_id, m.Document.title == title).first():
+        raise HTTPException(400, f"同名文档「{title}」已存在，请重命名文件后重试")
+    kb = db.query(m.KnowledgeBase).filter(m.KnowledgeBase.tenant_id == user.tenant_id).first()
+    if not kb:
+        raise HTTPException(400, "请先创建知识库")
+    cat = (category or "未分类").strip()
+    vis = visibility if visibility in VISIBILITIES else "role"
+    safe_name = Path(file.filename or "document").name
+    doc_id = str(uuid4())
+    d = m.Document(
+        id=doc_id, tenant_id=user.tenant_id, kb_id=kb.id, title=title,
+        source_url=f"upload://{doc_id}/{safe_name}", source_type=parser,
+        content_hash="", status="draft", version=1,
+    )
+    db.add(d)
+    db.flush()
+    db.add(m.DocumentMeta(
+        doc_id=d.id, tenant_id=user.tenant_id,
+        owner=(owner or user.name).strip(), visibility=vis, category=cat,
+        tags=[t.strip() for t in tags.split(",") if t.strip()], content=content,
+    ))
+    n_chunks = rebuild_chunks(db, doc=d, content=content, category=cat, pages=pages)
+    folder = UPLOAD_DIR / user.tenant_id / doc_id
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / safe_name).write_bytes(raw)
+    _write_doc_audit(
+        db, tenant_id=user.tenant_id, actor=user.name, action="上传文件并解析", target=title,
+        detail=f"{parser.upper()} 解析 · 原件 {safe_name} · 分类 {cat} · 语义切分 {n_chunks} 个切片（草稿）",
+        doc_id=d.id,
+        after={"stage": "draft", "version": 1, "category": cat, "parser": parser, "chunks": n_chunks},
+    )
+    db.commit()
+    out = _doc_out(db, d)
+    db.commit()
+    return out
+
+
+@router.get("/documents/{doc_id}/original")
+def download_original(
+    doc_id: str,
+    user: CurrentUser = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    """下载上传留档的原始文件。"""
+    d = db.get(m.Document, doc_id)
+    if not d or d.tenant_id != user.tenant_id:
+        raise HTTPException(404, "文档不存在")
+    path = _original_path(user.tenant_id, doc_id)
+    if not path:
+        raise HTTPException(404, "该文档没有留档原件")
+    return FileResponse(path, filename=_original_filename(d) or path.name)
 
 
 @router.patch("/documents/{doc_id}")
@@ -543,10 +634,14 @@ def update_document(
     if isinstance(payload.get("source_type"), str) and payload["source_type"].strip():
         changes.append(f"来源 → {payload['source_type'].strip()}")
         d.source_type = payload["source_type"].strip()
-    for key in ("owner", "category", "content"):
+    for key in ("owner", "category"):
         if isinstance(payload.get(key), str) and payload[key] != getattr(meta, key):
             changes.append(f"{key} → {payload[key][:40]}")
             setattr(meta, key, payload[key])
+    content_changed = isinstance(payload.get("content"), str) and payload["content"] != (before.get("content") or "")
+    if content_changed:
+        meta.content = payload["content"]
+        changes.append(f"正文更新（{len(meta.content)} 字，重建语义切片）")
     if isinstance(payload.get("visibility"), str) and payload["visibility"] in VISIBILITIES:
         if payload["visibility"] != meta.visibility:
             changes.append(f"可见范围 → {payload['visibility']}")
@@ -556,18 +651,17 @@ def update_document(
         if new_tags != (meta.tags or []):
             changes.append(f"标签 → {', '.join(new_tags) or '空'}")
             meta.tags = new_tags
+    if content_changed:
+        n_chunks = rebuild_chunks(db, doc=d, content=meta.content, category=meta.category)
+        changes.append(f"生成 {n_chunks} 个切片")
+        if d.status == "active":
+            d.status = "draft"
+            d.version += 1
+            changes.append("已发布正文变更，回退草稿待重新审核")
     if meta.category != before["category"]:
-        chunk = db.query(m.Chunk).filter(m.Chunk.doc_id == doc_id).first()
-        if chunk:
-            chunk.section_path = meta.category
-    if meta.content and meta.content != (before.get("content") or ""):
-        chunk = db.query(m.Chunk).filter(m.Chunk.doc_id == doc_id).first()
-        if chunk:
-            from backend.ingestion.embeddings import get_embedder
-            chunk.content = meta.content
-            chunk.embedding = get_embedder().embed(f"{meta.category} {meta.content}")
-            chunk.hash = hashlib.sha256(meta.content.encode()).hexdigest()
-            d.content_hash = chunk.hash
+        for ch in db.query(m.Chunk).filter(m.Chunk.doc_id == doc_id).all():
+            rest = (ch.section_path or "").split(" > ", 1)[1] if " > " in (ch.section_path or "") else ""
+            ch.section_path = f"{meta.category} > {rest}" if rest else meta.category
     db.flush()
     if not changes:
         out = _doc_out(db, d)
@@ -577,7 +671,8 @@ def update_document(
         db, tenant_id=user.tenant_id, actor=user.name, action="编辑文档信息", target=d.title,
         detail="；".join(changes), doc_id=d.id, before=before,
         after={"title": d.title, "owner": meta.owner, "visibility": meta.visibility,
-               "category": meta.category, "tags": meta.tags},
+               "category": meta.category, "tags": meta.tags, "version": d.version,
+               "stage": STAGE_OF_STATUS.get(d.status, "draft")},
     )
     db.commit()
     out = _doc_out(db, d)
@@ -607,6 +702,9 @@ def delete_document(
         db.delete(meta_row)
     db.delete(d)
     db.commit()
+    original_dir = UPLOAD_DIR / user.tenant_id / doc_id
+    if original_dir.is_dir():
+        shutil.rmtree(original_dir, ignore_errors=True)
     return {"deleted": doc_id, "title": before["title"]}
 
 
