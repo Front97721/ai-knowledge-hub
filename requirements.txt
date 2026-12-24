@@ -1,0 +1,17 @@
+# 企业 AI 知识中枢平台 · 后端依赖
+# 默认零外部服务可运行：SQLite + 内置 Mock Embedding/LLM
+fastapi>=0.110
+uvicorn[standard]>=0.27
+sqlalchemy>=2.0
+pydantic>=2.5
+pydantic-settings>=2.1
+python-multipart>=0.0.9
+
+# 测试
+pytest>=8.0
+httpx>=0.26
+
+# 可选：接真实模型时安装并配置 .env
+# openai>=1.30
+# langgraph>=0.1        # 未安装时自动降级为内置状态机
+# psycopg[binary]>=3.1  # 使用 PostgreSQL + pgvector 时

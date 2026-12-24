@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业 AI 知识中枢平台 · 产品原型</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5L5.5 6 12 3.5 18.5 6 12 9.5zM2 17l10 5 10-5-10-5-10 5zm10 3.1L5.5 17.5 12 14.9l6.5 2.6L12 20.1zM2 12l10 5 10-5-10-5-10 5zm10 3.1L5.5 12.5 12 9.9l6.5 2.6L12 15.1z"/></svg></div>
+      <div class="brand-text"><b>XX公司</b><span>企业知识中枢</span></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-label">知识库管理</div>
+      <div class="nav-item active" data-page="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>首页
+      </div>
+      <div class="nav-item" data-page="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>知识总览
+      </div>
+      <div class="nav-item" data-page="docs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>文档中心
+      </div>
+      <div class="nav-item" data-page="catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>分类目录
+      </div>
+      <div class="nav-item" data-page="perm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>权限管理
+      </div>
+      <div class="nav-item" data-page="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>检索分析
+      </div>
+      <div class="nav-item" data-page="updates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>更新记录
+      </div>
+      <div class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>系统设置
+      </div>
+      <div class="nav-label" style="margin-top:14px">AI 能力</div>
+      <div class="nav-item" data-page="chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>知识问答
+      </div>
+      <div class="nav-item" data-page="kg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><circle cx="12" cy="12" r="2"/><path d="M12 7.5v2.5M10.5 13.5L6.5 16.5M13.5 13.5l4 3M7.5 18h9"/></svg>知识图谱
+        <span class="nav-new">NEW</span>
+      </div>
+      <div class="nav-item" data-page="workflow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M9 6h6M6 9v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9M12 15v3"/></svg>工作流编排
+      </div>
+      <div class="nav-item" data-page="review">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>审核中心
+        <span class="nav-badge" id="reviewBadge">3</span>
+      </div>
+      <div class="nav-item" data-page="skills">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>Skills 市场
+      </div>
+      <div class="nav-item" data-page="dash">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>数据看板
+      </div>
+      <div class="nav-item" data-page="audit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>审计中心
+        <span class="nav-badge" id="auditBadge">9</span>
+      </div>
+      <div class="nav-label" style="margin-top:14px">交付方案</div>
+      <div class="nav-item" data-page="blueprint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18M9 21V9M15 9v4"/></svg>三阶段交付蓝图
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="status"><i></i>系统运行正常</div>
+      <div>v1.0 · 私有化部署版</div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <header class="topbar">
+      <nav class="top-nav" id="topNav">
+        <div class="tn-tab" data-group="工作台" onclick="jump('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>工作台</div>
+        <div class="tn-tab" data-group="知识库" onclick="jump('docs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>知识库</div>
+        <div class="tn-tab" data-group="AI 能力" onclick="jump('chat')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>AI 能力</div>
+        <div class="tn-tab" data-group="自动化" onclick="jump('workflow')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h4a3 3 0 0 1 3 3v6"/></svg>自动化</div>
+        <div class="tn-tab" data-group="治理" onclick="jump('audit')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>治理</div>
+        <div class="tn-tab" data-group="交付蓝图" onclick="jump('blueprint')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>交付蓝图</div>
+      </nav>
+      <div class="tn-crumb" id="tnCrumb"><span class="tn-group" id="tnGroup">工作台</span><span class="tn-sep">/</span><span class="tn-cur" id="tnCur">首页</span></div>
+      <div class="top-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="搜索文档、知识、问题或关键词..."></div>
+      <div class="top-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot"></span></div>
+      <div class="top-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></div>
+      <div class="top-user"><div class="av">小</div><b>小寒</b><span class="arw">▾</span></div>
+    </header>
+
+    <!-- ===== PAGE: HOME ===== -->
+    <section class="page active" id="page-home">
+      <div class="home-hero">
+        <div><h1>企业知识库工作台</h1><p>沉淀企业知识，促进经验共享，助力团队高效协作。</p></div>
+        <div class="page-date"><b>2026年12月21日 13:50</b>星期一 · 知识中枢系统</div>
+      </div>
+
+      <div class="grid metric-grid">
+        <div class="card metric" onclick="jump('docs')"><div class="m-ico mi-doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div class="m-body"><div class="m-lab">文档总数</div><div class="m-num">862</div><div class="m-delta">较上周 <b>+12%</b></div></div><div class="spark"><i style="height:40%"></i><i style="height:55%"></i><i style="height:45%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:75%"></i><i style="height:95%"></i></div></div>
+        <div class="card metric" onclick="jump('review')"><div class="m-ico mi-review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="m-body"><div class="m-lab">待审核</div><div class="m-num" id="homeReviewNum">26</div><div class="m-delta">较上周 <b class="down">-19%</b></div></div><div class="spark"><i style="height:80%"></i><i style="height:70%"></i><i style="height:85%"></i><i style="height:60%"></i><i style="height:50%"></i><i style="height:40%"></i><i style="height:35%"></i><i style="height:30%"></i></div></div>
+        <div class="card metric" onclick="jump('docs')"><div class="m-ico mi-update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l5 5-5 5M12 3v12"/></svg></div><div class="m-body"><div class="m-lab">本周更新</div><div class="m-num">48</div><div class="m-delta">较上周 <b>+33%</b></div></div><div class="spark"><i style="height:30%"></i><i style="height:45%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:90%"></i></div></div>
+        <div class="card metric" onclick="jump('chat')"><div class="m-ico mi-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg></div><div class="m-body"><div class="m-lab">待补充</div><div class="m-num">19</div><div class="m-delta">较上周 <b class="down">-5%</b></div></div><div class="spark"><i style="height:70%"></i><i style="height:60%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:45%"></i><i style="height:35%"></i></div></div>
+      </div>
+
+      <div class="grid overview-row">
+        <div class="card books-card">
+          <div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>知识总览<span class="more" onclick="jump('docs')">查看全部 ›</span></div>
+          <div class="books">
+            <div class="book bk-1" onclick="jump('docs')"><span class="bk-tag">30%</span><div class="bk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div class="bk-name">产品资料</div><div class="bk-num">256 篇</div><div class="bk-desc">产品介绍 · 解决方案<br>白皮书 · 使用指南</div></div>
+            <div class="book bk-2" onclick="jump('docs')"><span class="bk-tag">23%</span><div class="bk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></div><div class="bk-name">流程规范</div><div class="bk-num">198 篇</div><div class="bk-desc">工作流程 · 行政规范<br>操作步骤 · 审批指引</div></div>
+            <div class="book bk-3" onclick="jump('docs')"><span class="bk-tag">18%</span><div class="bk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1 2.7 3 6 3s6-2 6-3v-5"/></svg></div><div class="bk-name">培训材料</div><div class="bk-num">156 篇</div><div class="bk-desc">员工培训 · 入职指引<br>课件资料 · 考试题库</div></div>
+            <div class="book bk-4" onclick="jump('docs')"><span class="bk-tag">29%</span><div class="bk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="bk-name">客户常见问题</div><div class="bk-num">252 篇</div><div class="bk-desc">使用帮助 · 故障排查<br>FAQ · 解决方案库</div></div>
+          </div>
+        </div>
+
+        <div class="card review-side">
+          <div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>待审核文档<span class="more" onclick="jump('review')">查看全部 ›</span></div>
+          <div class="r-item"><div class="r-ico r-w">W</div><div class="r-meta"><b>产品功能使用手册.docx</b><span>李宁 · 2026-10-16 10:18</span></div><span class="r-status rs-pending">待审核</span></div>
+          <div class="r-item"><div class="r-ico r-x">X</div><div class="r-meta"><b>客户覆盖配置表.xlsx</b><span>小寒 · 2026-10-15 16:48</span></div><span class="r-status rs-pending">待审核</span></div>
+          <div class="r-item"><div class="r-ico r-p">P</div><div class="r-meta"><b>产品详细设计.pptx</b><span>王强 · 2026-10-15 14:20</span></div><span class="r-status rs-pending">待审核</span></div>
+          <div class="r-item"><div class="r-ico r-w">W</div><div class="r-meta"><b>新服务流程规范.docx</b><span>张伟 · 2026-10-14 09:35</span></div><span class="r-status rs-pending">待审核</span></div>
+          <div class="r-item"><div class="r-ico r-e">E</div><div class="r-meta"><b>技术方案表.xlsx</b><span>小李 · 2026-10-13 15:10</span></div><span class="r-status rs-ok">已通过</span></div>
+        </div>
+      </div>
+
+      <div class="grid bottom-row" style="margin-bottom:16px">
+        <div class="card doc-table-card">
+          <div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>最近更新的文档<span class="more" onclick="jump('docs')">查看全部 ›</span></div>
+          <table class="table">
+            <thead><tr><th>文档名称</th><th>分类</th><th>维护人</th><th>版本</th><th>更新时间</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td><div class="doc-name"><span class="f-ico f-w">W</span>产品功能使用手册.docx</div></td><td>产品资料</td><td>小寒</td><td>v2.1</td><td>2026-10-16 10:15</td><td><span class="st st-pending">待审核</span></td></tr>
+              <tr><td><div class="doc-name"><span class="f-ico f-p">P</span>客户覆盖配置表.pdf</div></td><td>产品资料</td><td>小寒</td><td>v1.3</td><td>2026-10-16 10:22</td><td><span class="st st-pending">待审核</span></td></tr>
+              <tr><td><div class="doc-name"><span class="f-ico f-w">W</span>新员工入职指引.docx</div></td><td>流程规范</td><td>小李</td><td>v1.0</td><td>2026-10-16 09:39</td><td><span class="st st-ok">已发布</span></td></tr>
+              <tr><td><div class="doc-name"><span class="f-ico f-w">W</span>商机跟进记录.docx</div></td><td>客户问题</td><td>张伟</td><td>v2.0</td><td>2026-10-15 11:20</td><td><span class="st st-ok">已发布</span></td></tr>
+              <tr><td><div class="doc-name"><span class="f-ico f-x">X</span>服务流程配置表.xlsx</div></td><td>流程规范</td><td>王强</td><td>v1.2</td><td>2026-10-15 14:45</td><td><span class="st st-ok">已发布</span></td></tr>
+              <tr><td><div class="doc-name"><span class="f-ico f-e">E</span>系统设计文档.xlsx</div></td><td>产品资料</td><td>小李</td><td>v2.0</td><td>2026-10-14 15:10</td><td><span class="st st-ok">已发布</span></td></tr>
+              <tr><td><div class="doc-name"><span class="f-ico f-w">W</span>客户案例集.docx</div></td><td>客户问题</td><td>小寒</td><td>v1.5</td><td>2026-10-14 14:25</td><td><span class="st st-ok">已发布</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card trend-card" style="padding:16px 18px">
+          <div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>热门检索词<span class="more">近7天</span></div>
+          <div id="hotWords">
+            <div class="cost-line" style="margin-bottom:11px"><span style="width:88px;color:var(--ink)">产品详细参数</span><div class="track"><i style="width:100%;background:linear-gradient(90deg,#d9a441,#b8802a)"></i></div><b>186</b></div>
+            <div class="cost-line" style="margin-bottom:11px"><span style="width:88px;color:var(--ink)">价格体系</span><div class="track"><i style="width:78%;background:linear-gradient(90deg,#c8913f,#a06a24)"></i></div><b>142</b></div>
+            <div class="cost-line" style="margin-bottom:11px"><span style="width:88px;color:var(--ink)">集成指南</span><div class="track"><i style="width:62%;background:linear-gradient(90deg,#a884cf,#7d5ba8)"></i></div><b>113</b></div>
+            <div class="cost-line" style="margin-bottom:11px"><span style="width:88px;color:var(--ink)">售后政策</span><div class="track"><i style="width:50%;background:linear-gradient(90deg,#5b9bd5,#3f709d)"></i></div><b>96</b></div>
+            <div class="cost-line" style="margin-bottom:11px"><span style="width:88px;color:var(--ink)">部署方式</span><div class="track"><i style="width:44%;background:linear-gradient(90deg,#5fb87a,#3d8052)"></i></div><b>84</b></div>
+            <div class="cost-line" style="margin-bottom:11px"><span style="width:88px;color:var(--ink)">权限配置</span><div class="track"><i style="width:38%;background:var(--ink4)"></i></div><b>72</b></div>
+            <div class="cost-line" style="margin-bottom:11px"><span style="width:88px;color:var(--ink)">培训资料</span><div class="track"><i style="width:31%;background:var(--ink4)"></i></div><b>60</b></div>
+            <div class="cost-line" style="margin-bottom:11px"><span style="width:88px;color:var(--ink)">接口文档</span><div class="track"><i style="width:29%;background:var(--ink4)"></i></div><b>56</b></div>
+            <div class="cost-line" style="margin-bottom:11px"><span style="width:88px;color:var(--ink)">安全策略</span><div class="track"><i style="width:26%;background:var(--ink4)"></i></div><b>50</b></div>
+            <div class="cost-line"><span style="width:88px;color:var(--ink)">更新日志</span><div class="track"><i style="width:22%;background:var(--ink4)"></i></div><b>43</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid bottom-row">
+        <div class="card trend-card">
+          <div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-6 6"/></svg>文档增长趋势<span class="more">近30天 ▾</span></div>
+          <div class="trend-tip">较上期 <b>+86 篇</b></div>
+          <div class="trend">
+            <i class="t-bar" style="height:22%"></i><i class="t-bar" style="height:30%"></i><i class="t-bar" style="height:26%"></i><i class="t-bar" style="height:35%"></i><i class="t-bar" style="height:32%"></i><i class="t-bar" style="height:40%"></i><i class="t-bar" style="height:38%"></i><i class="t-bar" style="height:48%"></i><i class="t-bar" style="height:44%"></i><i class="t-bar" style="height:52%"></i><i class="t-bar" style="height:50%"></i><i class="t-bar" style="height:60%"></i><i class="t-bar" style="height:56%"></i><i class="t-bar" style="height:65%"></i><i class="t-bar" style="height:62%"></i><i class="t-bar" style="height:70%"></i><i class="t-bar" style="height:68%"></i><i class="t-bar" style="height:76%"></i><i class="t-bar" style="height:72%"></i><i class="t-bar" style="height:82%"></i><i class="t-bar" style="height:80%"></i><i class="t-bar" style="height:88%"></i><i class="t-bar" style="height:84%"></i><i class="t-bar" style="height:94%"></i><i class="t-bar" style="height:90%"></i>
+          </div>
+          <div class="trend-axis"><span>09-17</span><span>09-23</span><span>09-29</span><span>10-05</span><span>10-10</span><span>10-16</span></div>
+        </div>
+
+        <div class="card donut-card">
+          <div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg>分类占比<span class="more">文档总数 862</span></div>
+          <div class="donut-wrap">
+            <div class="donut" style="background:conic-gradient(#d9a441 0 30%,#8e3f38 30% 53%,#3f7355 53% 71%,#9a6a2e 71% 100%)"><div class="donut-c"><b>862</b><span>文档总数</span></div></div>
+            <div class="legend-d">
+              <div><i style="background:#d9a441"></i>产品资料 <b>256 · 30%</b></div>
+              <div><i style="background:#8e3f38"></i>流程规范 <b>198 · 23%</b></div>
+              <div><i style="background:#3f7355"></i>培训材料 <b>156 · 18%</b></div>
+              <div><i style="background:#9a6a2e"></i>客户问题 <b>252 · 29%</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: DOC CENTER ===== -->
+    <section class="page" id="page-docs">
+      <div class="page-head">
+        <div><h1><span class="bar"></span>文档中心</h1><p>统一管理企业文档，支持分类、版本控制、审核与权限管理</p></div>
+        <button class="btn btn-gold" onclick="toast('已打开上传窗口')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>上传文档</button>
+      </div>
+      <div class="doc-center">
+        <div class="card tree-card">
+          <div class="tree-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>文档目录<span class="add" onclick="toast('新建目录')">＋</span></div>
+          <div class="tree-item active" onclick="pickTree(this)"><span class="car">▾</span>全部文档<span class="cnt">862</span></div>
+          <div class="tree-item" onclick="pickTree(this)"><span class="car">▾</span>产品资料<span class="cnt">256</span></div>
+          <div class="tree-item lv2" onclick="pickTree(this)">产品介绍<span class="cnt">68</span></div>
+          <div class="tree-item lv2" onclick="pickTree(this)">解决方案<span class="cnt">86</span></div>
+          <div class="tree-item lv3" onclick="pickTree(this)">新房案<b></b><span class="cnt">72</span></div>
+          <div class="tree-item lv3" onclick="pickTree(this)">二手房案<span class="cnt">61</span></div>
+          <div class="tree-item lv2" onclick="pickTree(this)">发布手册<span class="cnt">40</span></div>
+          <div class="tree-item" onclick="pickTree(this)"><span class="car">▾</span>流程规范<span class="cnt">198</span></div>
+          <div class="tree-item lv2" onclick="pickTree(this)">管理流程<span class="cnt">56</span></div>
+          <div class="tree-item lv2" onclick="pickTree(this)">工程操作<span class="cnt">40</span></div>
+          <div class="tree-item lv2" onclick="pickTree(this)">审核流程<span class="cnt">33</span></div>
+          <div class="tree-item" onclick="pickTree(this)"><span class="car">▸</span>培训材料<span class="cnt">156</span></div>
+          <div class="tree-item" onclick="pickTree(this)"><span class="car">▸</span>客户问题<span class="cnt">252</span></div>
+        </div>
+
+        <div class="card doc-list-card">
+          <div class="doc-list-head">
+            <div class="sm-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="搜索文档名称..."></div>
+            <button class="btn btn-sm" onclick="toast('已应用筛选')">筛选 ▾</button>
+          </div>
+          <div class="doc-list-scroll">
+            <table class="table">
+              <thead><tr><th>文档名称</th><th>分类</th><th>维护人</th><th>版本</th><th>更新时间</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr onclick="pickDoc(this)"><td><div class="doc-name"><span class="f-ico f-w">W</span>产品功能使用手册.docx</div></td><td>产品资料</td><td>小寒</td><td>v2.1</td><td>2026-10-16 10:15</td><td><span class="st st-ok">已发布</span></td><td style="color:var(--ink3)">···</td></tr>
+                <tr onclick="pickDoc(this)"><td><div class="doc-name"><span class="f-ico f-w">W</span>产品详细设计.docx</div></td><td>产品资料</td><td>小寒</td><td>v1.2</td><td>2026-10-16 09:30</td><td><span class="st st-pending">待审核</span></td><td style="color:var(--ink3)">···</td></tr>
+                <tr onclick="pickDoc(this)"><td><div class="doc-name"><span class="f-ico f-p">P</span>产品详细设计.pdf</div></td><td>产品资料</td><td>张伟</td><td>v1.0</td><td>2026-10-15 16:10</td><td><span class="st st-ok">已发布</span></td><td style="color:var(--ink3)">···</td></tr>
+                <tr onclick="pickDoc(this)"><td><div class="doc-name"><span class="f-ico f-w">W</span>新员工入职指引.docx</div></td><td>流程规范</td><td>小李</td><td>v1.3</td><td>2026-10-15 11:20</td><td><span class="st st-ok">已发布</span></td><td style="color:var(--ink3)">···</td></tr>
+                <tr onclick="pickDoc(this)"><td><div class="doc-name"><span class="f-ico f-x">X</span>商机跟进记录.xlsx</div></td><td>客户问题</td><td>王强</td><td>v1.5</td><td>2026-10-14 14:05</td><td><span class="st st-ok">已发布</span></td><td style="color:var(--ink3)">···</td></tr>
+                <tr onclick="pickDoc(this)"><td><div class="doc-name"><span class="f-ico f-w">W</span>服务流程规范.docx</div></td><td>流程规范</td><td>小寒</td><td>v2.0</td><td>2026-10-14 09:40</td><td><span class="st st-ok">已发布</span></td><td style="color:var(--ink3)">···</td></tr>
+                <tr onclick="pickDoc(this)"><td><div class="doc-name"><span class="f-ico f-e">E</span>技术方案配置.xlsx</div></td><td>产品资料</td><td>李宁</td><td>v1.1</td><td>2026-10-13 15:30</td><td><span class="st st-ok">已发布</span></td><td style="color:var(--ink3)">···</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card doc-detail-card">
+          <div class="dd-head"><div class="dd-ico">W</div><div><b id="ddName">产品功能使用手册.docx</b><span>大小：2.6 MB · 共 42 页 · 128 个知识块</span><span style="display:block">上传人：小寒 · <span id="ddUploader">v2.1</span> · <span id="ddVerState" class="ver-state vs-published">已发布</span></span></div></div>
+          <div class="dd-actions">
+            <div class="dd-btn dd-gold" id="btnUpload" onclick="docUpload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l5 5-5 5M12 3v12"/></svg>上传新版本</div>
+            <div class="dd-btn dd-outline" id="btnSubmit" onclick="docSubmit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>提交审核</div>
+            <div class="dd-btn dd-outline" id="btnPublish" onclick="docPublish()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>发布版本</div>
+          </div>
+          <div class="dd-sec">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8V4H8M16 12h4v4M12 16v4h4M8 12H4V8"/></svg>版本历史<span class="e">查看全部 ›</span></h4>
+            <div id="verHistory">
+              <div class="ver-row"><div class="vpoint"></div><div class="vinfo"><b>V2.1 · 当前版本</b><span>2026-10-16 10:18 · 小寒</span></div><span class="vtag">最新</span></div>
+              <div class="ver-row"><div class="vpoint" style="background:var(--ink4)"></div><div class="vinfo"><b>V2.0</b><span>2026-10-14 13:32 · 张伟</span></div></div>
+              <div class="ver-row"><div class="vpoint" style="background:var(--ink4)"></div><div class="vinfo"><b>V1.1</b><span>2026-10-12 14:10 · 小李</span></div></div>
+              <div class="ver-row"><div class="vpoint" style="background:var(--ink4)"></div><div class="vinfo"><b>V1.0</b><span>2026-10-08 09:25 · 小寒</span></div></div>
+            </div>
+          </div>
+          <div class="dd-sec">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V4a2 2 0 0 1 2-2h8l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1"/></svg>文档标签<span class="e">编辑</span></h4>
+            <div class="tag-row"><span>产品目录</span><span>功能手册</span><span>新房案</span><span>已发布</span></div>
+          </div>
+          <div class="dd-sec">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>权限范围<span class="e">编辑</span></h4>
+            <div class="perm-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>可见范围：全员可见</div>
+            <div class="perm-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.2L12 17l-5.5 2.5 1-6.2L3 8.9 9 8z"/></svg>可编辑：产品部、技术部、管理层</div>
+          </div>
+          <div class="dd-sec">
+            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>审核记录<span class="e">查看全部 ›</span></h4>
+            <div id="docReviewLog">
+              <div class="audit-row"><div class="av">寒</div><div class="ai"><b>小寒</b><span>2026-10-16 10:20 · 提交审核</span></div><span class="r-status rs-pending">待审核</span></div>
+              <div class="audit-row"><div class="av">王</div><div class="ai"><b>小王</b><span>2026-10-15 14:40 · 已通过</span></div><span class="r-status rs-ok">已通过</span></div>
+              <div class="audit-row"><div class="av">寒</div><div class="ai"><b>小寒</b><span>2026-10-14 09:15 · 已通过</span></div><span class="r-status rs-ok">已通过</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="doc-audit">
+        <div class="card">
+          <div class="ft-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>文档生命周期<span class="st" id="docLifecycleState">v2.1 · 已发布</span></div>
+          <div class="ft-log" id="docStageLog"><div class="ft-empty">上传新版本 → 提交审核 → 发布版本，每一步都写入审计轨迹</div></div>
+        </div>
+        <div class="card">
+          <div class="ft-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>文档审计轨迹<span class="st" id="docAuditSum">共 0 条记录</span></div>
+          <div class="audit-list" id="docAuditList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: CHAT ===== -->
+    <section class="page" id="page-chat">
+      <div class="page-head"><div><h1><span class="bar"></span>知识问答</h1><p>基于企业知识库的智能问答，所有回答均附带来源引用</p></div></div>
+      <div class="chat-layout">
+        <div class="card chat-card">
+          <div class="chat-top"><div class="kb-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>企业知识库 · 全量文档</div><div class="live"><i></i>混合检索已启用</div></div>
+          <div class="chat-body" id="chatBody">
+            <div class="msg ai"><div class="m-av">AI</div><div class="m-cont"><p>您好！我是企业知识助手，可以回答制度、流程、产品资料等问题。我的回答会标注来源，方便您核对。试试右侧的常见问题，或直接输入问题。</p></div></div>
+          </div>
+          <div class="chat-input">
+            <div class="input-box"><textarea id="qInput" rows="1" placeholder="输入您的问题，例如：请假流程是怎样的？"></textarea><button class="send" onclick="sendQuestion()"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1208" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button></div>
+            <div class="input-hint">回答由 AI 生成，请结合引用来源判断 · 按 Enter 发送</div>
+          </div>
+        </div>
+        <div class="chat-side">
+          <div class="card side-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>常见问题</h3>
+            <div class="quick-q" onclick="askQuick(this)">请假的审批流程是怎样的？</div>
+            <div class="quick-q" onclick="askQuick(this)">差旅报销的标准是多少？</div>
+            <div class="quick-q" onclick="askQuick(this)">新员工入职需要哪些材料？</div>
+            <div class="quick-q" onclick="askQuick(this)">客户档案如何创建？</div>
+          </div>
+          <div class="card side-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-6 6"/></svg>本次检索</h3>
+            <div class="stat-row"><span>检索方式</span><span class="tag">混合 RRF</span></div>
+            <div class="stat-row"><span>召回文档块</span><b>20</b></div>
+            <div class="stat-row"><span>重排后采用</span><b>3</b></div>
+            <div class="stat-row"><span>首字延迟</span><b>0.8s</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: WORKFLOW ===== -->
+    <section class="page" id="page-workflow">
+      <div class="page-head"><div><h1><span class="bar"></span>工作流编排</h1><p>拖拽式 DAG 编排自动化流程，支持定时任务与人机协同</p></div><button class="btn btn-gold" onclick="toast('工作流已保存并启用')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>保存并启用</button></div>
+      <div class="wf-layout">
+        <div class="card wf-palette"><h3>节点组件</h3>
+          <div class="palette-item"><div class="pi ni-trigger"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>定时触发</div>
+          <div class="palette-item"><div class="pi ni-llm"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/></svg></div>LLM 处理</div>
+          <div class="palette-item"><div class="pi ni-tool"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.6 7.6l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.6-7.6z"/></svg></div>MCP 工具</div>
+          <div class="palette-item"><div class="pi ni-review"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>人工审核</div>
+          <div class="palette-item"><div class="pi ni-write"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>写入知识库</div>
+          <div class="mini-note" style="margin-top:12px;background:var(--gold-soft);border-radius:8px;padding:10px;font-size:10.5px;color:var(--gold);line-height:1.6">拖拽节点到画布 · 连线定义顺序 · 审核节点可中断等待人工确认</div>
+        </div>
+        <div class="card wf-canvas">
+          <div class="wf-canvas-head"><b>客户档案自动更新</b><span class="st st-ok" id="flowEnableBadge">已启用</span><button class="btn btn-sm" style="margin-left:auto" id="runFlowBtn" onclick="runFlow()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><path d="M5 3l14 9-14 9z"/></svg>试运行</button></div>
+          <div class="canvas">
+            <div class="dag">
+              <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><path class="edge" d="M150 38 H190" stroke="var(--line3)" stroke-width="2" fill="none"/><path class="edge" d="M150 128 H190" stroke="var(--line3)" stroke-width="2" fill="none"/><path class="edge" d="M150 218 H190" stroke="var(--line3)" stroke-width="2" fill="none"/><path class="edge" d="M150 308 H190" stroke="var(--line3)" stroke-width="2" fill="none"/></svg>
+              <div class="node sel" style="top:14px;left:0" onclick="selectNode(this,'定时触发','每天 02:00 执行')"><div class="nt"><span class="ni ni-trigger"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>定时触发</div><div class="nd">Cron · 每天 02:00</div></div>
+              <div class="node" style="top:104px;left:0" onclick="selectNode(this,'LLM 处理','自动整理当日客户数据')"><div class="nt"><span class="ni ni-llm"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1a4 4 0 0 1 0 8v1a4 4 0 0 1-8 0v-1a4 4 0 0 1 0-8V6a4 4 0 0 1 4-4z"/></svg></span>LLM 处理</div><div class="nd">整理新增客户资料</div></div>
+              <div class="node" style="top:194px;left:0" onclick="selectNode(this,'人工审核','高风险写库需确认')"><div class="nt"><span class="ni ni-review"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>人工审核</div><div class="nd">写库前中断确认</div></div>
+              <div class="node" style="top:284px;left:0" onclick="selectNode(this,'写入知识库','更新客户档案表')"><div class="nt"><span class="ni ni-write"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>写入知识库</div><div class="nd">飞书多维表格</div></div>
+            </div>
+          </div>
+          <div class="wf-inspect"><h4>节点配置 <span style="color:var(--ink3)">×</span></h4>
+            <div class="field"><label>节点名称</label><input id="inspName" value="定时触发"></div>
+            <div class="field"><label>执行规则 / 描述</label><input id="inspDesc" value="每天 02:00 执行"></div>
+            <div class="field"><label>失败重试</label><input value="3 次 · 指数退避"></div>
+            <button class="btn btn-gold btn-sm" style="width:100%;justify-content:center;margin-top:5px" onclick="toast('节点配置已更新')">应用配置</button>
+          </div>
+        </div>
+      </div>
+      <div class="flow-trace">
+        <div class="card">
+          <div class="ft-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9z"/></svg>实时执行日志<span class="st" id="flowStatus">待运行</span></div>
+          <div class="ft-log" id="flowLog"><div class="ft-empty">点击「试运行」查看节点逐步执行过程，每一步都会写入审计轨迹</div></div>
+          <div class="ft-confirm" id="flowConfirm" style="display:none">
+            <div class="tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>人工审核节点已中断，高风险写库需人工确认后再继续</span></div>
+            <button class="btn btn-sm" onclick="flowDecision('reject')">终止</button>
+            <button class="btn btn-sm btn-gold" onclick="flowDecision('approve')">确认继续</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ft-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>执行审计轨迹<span class="st" id="flowAuditSum">共 0 条记录</span></div>
+          <div class="audit-list" id="flowAuditList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: REVIEW ===== -->
+    <section class="page" id="page-review">
+      <div class="page-head"><div><h1><span class="bar"></span>审核中心</h1><p>人机协同模式下，AI 草稿需人工确认后才会写入业务系统</p></div></div>
+      <div class="grid review-layout">
+        <div class="card review-list" id="reviewList">
+          <div class="review-item sel" data-id="r1" onclick="pickReview(this,'r1')"><div class="review-ico ri-write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="review-meta"><b>客户档案批量更新</b><div class="desc">AI 整理了 10 条新增客户信息，请求写入客户档案表</div><div class="sub"><span>来源：客户档案工作流</span><span>10 分钟前</span></div></div></div>
+          <div class="review-item" data-id="r2" onclick="pickReview(this,'r2')"><div class="review-ico ri-finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg></div><div class="review-meta"><b>月度费用核算草稿</b><div class="desc">AI 汇总 9 月部门费用，含 3 处金额待核对</div><div class="sub"><span>来源：财务核算 Skill</span><span>1 小时前</span></div></div></div>
+          <div class="review-item" data-id="r3" onclick="pickReview(this,'r3')"><div class="review-ico ri-content"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="review-meta"><b>产品发布文案</b><div class="desc">AI 生成的产品发布文案，等待审核发布</div><div class="sub"><span>来源：文案生成 Skill</span><span>3 小时前</span></div></div></div>
+        </div>
+        <div class="card review-detail" id="reviewDetail">
+          <div class="rd-head"><span class="review-ico ri-write" style="width:29px;height:29px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><b>客户档案批量更新</b></div>
+          <div class="draft-box" id="draftBox">【待写入内容预览】
+客户A｜来源：官网表单｜需求：了解企业版报价｜联系人：张伟｜首次联系：2026-09-12
+客户B｜来源：线下展会｜需求：私有化部署咨询｜联系人：李娜｜首次联系：2026-09-12
+客户C｜来源：老客户推荐｜需求：API 集成方案｜联系人：<span class="hl">王强（电话待核实）</span>｜首次联系：2026-09-12
+… 共 10 条记录</div>
+          <div class="risk-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>检测到 1 处低置信度字段（客户C 电话），建议核实后再写入。批准后将写入飞书多维表格并记录审计日志。</span></div>
+          <div class="rd-actions"><button class="btn btn-no" onclick="decide(this,'驳回')">驳回</button><button class="btn btn-ok" onclick="decide(this,'通过')">通过并写入</button></div>
+        </div>
+      </div>
+      <div class="card audit-card"><div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>审核操作记录<span class="more" onclick="toast('已导出审核日志 CSV')">导出日志</span></div>
+        <div class="audit-toolbar">
+          <span class="chip active" data-rf="all" onclick="setReviewAuditFilter('all',this)">全部</span>
+          <span class="chip" data-rf="approve" onclick="setReviewAuditFilter('approve',this)">通过</span>
+          <span class="chip" data-rf="reject" onclick="setReviewAuditFilter('reject',this)">驳回</span>
+          <span class="audit-sum" id="reviewAuditSum">共 0 条记录</span>
+        </div>
+        <div class="audit-list" id="reviewAuditList"></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: SKILLS ===== -->
+    <section class="page" id="page-skills">
+      <div class="page-head"><div><h1><span class="bar"></span>Skills 市场</h1><p>可复用的自动化技能，支持无人值守与人机协同两种执行模式</p></div><button class="btn btn-gold" onclick="toast('打开技能创建向导')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>创建 Skill</button></div>
+      <div class="skill-filter"><div class="chip active">全部</div><div class="chip">无人值守</div><div class="chip">人机协同</div><div class="chip">已启用</div></div>
+      <div class="grid skill-grid">
+        <div class="card skill-card"><div class="skill-top"><div class="skill-ico si-auto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 20V9"/></svg></div><div><b>日报周报自动汇总</b><div class="type">无人值守 · 定时任务</div></div></div><p>自动抓取团队工作记录，汇总到日报群，无需员工手写。</p><div class="skill-tags"><span>定时</span><span>飞书</span><span>LLM 汇总</span></div><div class="skill-foot"><div class="price">¥2,000 <small>/条</small></div><div class="toggle on" onclick="toggleSwitch(this)"></div></div></div>
+        <div class="card skill-card"><div class="skill-top"><div class="skill-ico si-auto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div><b>客户档案自动更新</b><div class="type">无人值守 · 定时任务</div></div></div><p>新增客户信息自动写入档案库，含来源、需求、联系记录。</p><div class="skill-tags"><span>定时</span><span>写库</span><span>幂等</span></div><div class="skill-foot"><div class="price">¥2,000 <small>/条</small></div><div class="toggle on" onclick="toggleSwitch(this)"></div></div></div>
+        <div class="card skill-card"><div class="skill-top"><div class="skill-ico si-hitl"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div><b>营销文案生成</b><div class="type">人机协同 · 需审核</div></div></div><p>根据产品资料生成公众号、短视频脚本，人工审核后发布。</p><div class="skill-tags"><span>内容生成</span><span>人工审核</span></div><div class="skill-foot"><div class="price">¥5,000 <small>/条</small></div><div class="toggle on" onclick="toggleSwitch(this)"></div></div></div>
+        <div class="card skill-card"><div class="skill-top"><div class="skill-ico si-hitl"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg></div><div><b>财务费用核算</b><div class="type">人机协同 · 需审核</div></div></div><p>汇总部门费用与票据，生成核算草稿，财务确认后入账。</p><div class="skill-tags"><span>财务</span><span>人工审核</span><span>审计</span></div><div class="skill-foot"><div class="price">¥5,000 <small>/条</small></div><div class="toggle" onclick="toggleSwitch(this)"></div></div></div>
+        <div class="card skill-card"><div class="skill-top"><div class="skill-ico si-auto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></div><div><b>培训课件生成</b><div class="type">无人值守 · 定时任务</div></div></div><p>根据知识库资料自动生成培训课件，夜间定时产出。</p><div class="skill-tags"><span>定时</span><span>文档生成</span></div><div class="skill-foot"><div class="price">¥3,000 <small>/条</small></div><div class="toggle on" onclick="toggleSwitch(this)"></div></div></div>
+        <div class="card skill-card"><div class="skill-top"><div class="skill-ico si-auto"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><b>入职资料归档</b><div class="type">无人值守 · 事件触发</div></div></div><p>新员工入职时自动收集资料写入花名册，发送欢迎指引。</p><div class="skill-tags"><span>事件触发</span><span>写库</span></div><div class="skill-foot"><div class="price">¥2,000 <small>/条</small></div><div class="toggle on" onclick="toggleSwitch(this)"></div></div></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: DASHBOARD ===== -->
+    <section class="page" id="page-dash">
+      <div class="page-head"><div><h1><span class="bar"></span>数据看板</h1><p>问答量、检索质量、成本消耗的全局视图</p></div><button class="btn" onclick="toast('已切换为近 30 天')">近 30 天 ▾</button></div>
+      <div class="grid dash-stats">
+        <div class="card metric"><div class="m-ico mi-doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="m-body"><div class="m-lab">问答总量</div><div class="m-num">12,846</div><div class="m-delta">较上周 <b>+18%</b></div></div><div class="spark"><i style="height:30%"></i><i style="height:45%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:95%"></i></div></div>
+        <div class="card metric"><div class="m-ico mi-update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg></div><div class="m-body"><div class="m-lab">回答准确率</div><div class="m-num">92.4%</div><div class="m-delta">较上周 <b>+3%</b></div></div><div class="spark"><i style="height:50%"></i><i style="height:55%"></i><i style="height:60%"></i><i style="height:58%"></i><i style="height:70%"></i><i style="height:75%"></i><i style="height:80%"></i><i style="height:90%"></i></div></div>
+        <div class="card metric"><div class="m-ico mi-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="m-body"><div class="m-lab">节省工时</div><div class="m-num">326h</div><div class="m-delta">本月累计</div></div><div class="spark"><i style="height:20%"></i><i style="height:35%"></i><i style="height:45%"></i><i style="height:55%"></i><i style="height:65%"></i><i style="height:75%"></i><i style="height:85%"></i><i style="height:95%"></i></div></div>
+        <div class="card metric"><div class="m-ico mi-review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="m-body"><div class="m-lab">API 成本</div><div class="m-num">¥1,284</div><div class="m-delta">较上周 <b>-22%</b></div></div><div class="spark"><i style="height:90%"></i><i style="height:80%"></i><i style="height:75%"></i><i style="height:65%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:40%"></i><i style="height:30%"></i></div></div>
+      </div>
+      <div class="grid chart-grid">
+        <div class="card chart-card"><h3>问答量趋势</h3><div class="sub">近 7 天 · 金色为总量，灰色为缓存命中</div>
+          <div class="bars"><div class="yl"><span>2000</span><span>1000</span><span>0</span></div>
+            <div class="bar-group"><div class="bar" style="height:62%"></div><div class="bar b2" style="height:24%"></div><span class="lbl">周一</span></div>
+            <div class="bar-group"><div class="bar" style="height:78%"></div><div class="bar b2" style="height:30%"></div><span class="lbl">周二</span></div>
+            <div class="bar-group"><div class="bar" style="height:55%"></div><div class="bar b2" style="height:20%"></div><span class="lbl">周三</span></div>
+            <div class="bar-group"><div class="bar" style="height:90%"></div><div class="bar b2" style="height:38%"></div><span class="lbl">周四</span></div>
+            <div class="bar-group"><div class="bar" style="height:70%"></div><div class="bar b2" style="height:28%"></div><span class="lbl">周五</span></div>
+            <div class="bar-group"><div class="bar" style="height:35%"></div><div class="bar b2" style="height:12%"></div><span class="lbl">周六</span></div>
+            <div class="bar-group"><div class="bar" style="height:42%"></div><div class="bar b2" style="height:15%"></div><span class="lbl">周日</span></div>
+          </div>
+        </div>
+        <div class="card chart-card"><h3>问答意图分布</h3><div class="sub">按问题类型统计</div>
+          <div class="donut-wrap"><div class="donut" style="background:conic-gradient(#d9a441 0 42%,#0891b2 42% 70%,#d97706 70% 88%,#5b9bd5 88% 100%)"><div class="donut-c"><b>12.8k</b><span>总问答</span></div></div>
+            <div class="legend-d"><div><i style="background:#d9a441"></i>制度咨询 <b>42%</b></div><div><i style="background:#0891b2"></i>流程查询 <b>28%</b></div><div><i style="background:#d97706"></i>客户资料 <b>18%</b></div><div><i style="background:#5b9bd5"></i>其他 <b>12%</b></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid bottom-grid">
+        <div class="card chart-card"><h3>热门知识库</h3><div class="sub">按问答调用次数</div>
+          <table class="mini-table"><tr><td>企业制度知识库</td><td>5,428 次</td></tr><tr><td>产品 FAQ</td><td>3,106 次</td></tr><tr><td>客户档案库</td><td>2,214 次</td></tr><tr><td>入职指引手册</td><td>1,098 次</td></tr><tr><td>财务制度库</td><td>986 次</td></tr></table>
+        </div>
+        <div class="card chart-card"><h3>成本构成</h3><div class="sub">本月 API 消耗</div>
+          <div class="cost-line"><span>大模型</span><div class="track"><i style="width:58%;background:var(--gold)"></i></div><b>¥745</b></div>
+          <div class="cost-line"><span>Embedding</span><div class="track"><i style="width:22%;background:var(--blue)"></i></div><b>¥282</b></div>
+          <div class="cost-line"><span>Rerank</span><div class="track"><i style="width:14%;background:var(--amber)"></i></div><b>¥180</b></div>
+          <div class="cost-line"><span>其他</span><div class="track"><i style="width:6%;background:var(--ink4)"></i></div><b>¥77</b></div>
+          <div style="margin-top:16px;background:var(--gold-soft);border-radius:8px;padding:10px;font-size:10.5px;color:var(--gold)">语义缓存命中率 31%，累计节省约 ¥360</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: OVERVIEW 知识总览 ===== -->
+    <section class="page" id="page-overview">
+      <div class="page-head"><div><h1><span class="bar"></span>知识总览</h1><p>企业知识资产分布、标签体系与部门覆盖情况</p></div><button class="btn btn-gold" onclick="toast('已生成知识资产报告')">导出报告</button></div>
+      <div class="grid dash-stats">
+        <div class="card metric"><div class="m-ico mi-doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div class="m-body"><div class="m-lab">知识资产总数</div><div class="m-num">862</div><div class="m-delta">覆盖 <b>6 大部门</b></div></div></div>
+        <div class="card metric"><div class="m-ico mi-update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4a9 9 0 1 0-10.2 5.9"/><path d="M12 12l5-5"/></svg></div><div class="m-body"><div class="m-lab">标签总数</div><div class="m-num">148</div><div class="m-delta">本月新增 <b>+12</b></div></div></div>
+        <div class="card metric"><div class="m-ico mi-review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-5 5"/></svg></div><div class="m-body"><div class="m-lab">知识覆盖率</div><div class="m-num">87.6%</div><div class="m-delta">较上月 <b>+5.2%</b></div></div></div>
+        <div class="card metric"><div class="m-ico mi-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div><div class="m-body"><div class="m-lab">待补充知识</div><div class="m-num">19</div><div class="m-delta">需 <b>尽快完善</b></div></div></div>
+      </div>
+      <div class="grid ov-grid">
+        <div class="card map-card"><div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M10.5 10.5L6.5 7.5M13.5 10.5l3-3M10.5 13.5l-3 3M13.5 13.5l3 3"/></svg>知识地图<span class="more" onclick="jump('catalog')">管理分类 ›</span></div>
+          <div class="know-map">
+            <div class="km-node km-l1" onclick="toast('查看：产品资料')">产品资料<span>256</span></div>
+            <div class="km-node km-l2" onclick="toast('查看：产品介绍')">产品介绍<span>98</span></div>
+            <div class="km-node km-l3">功能手册</div><div class="km-node km-l3">发布说明</div><div class="km-node km-l3">API 文档</div>
+            <div class="km-node km-l1" onclick="toast('查看：流程规范')">流程规范<span>198</span></div>
+            <div class="km-node km-l2">行政流程</div><div class="km-node km-l3">费用报销</div><div class="km-node km-l3">采购审批</div>
+            <div class="km-node km-l1" onclick="toast('查看：培训材料')">培训材料<span>156</span></div>
+            <div class="km-node km-l2">新人入职</div><div class="km-node km-l3">技能课程</div>
+            <div class="km-node km-l1" onclick="toast('查看：客户常见问题')">客户常见问题<span>252</span></div>
+            <div class="km-node km-l2">售前 FAQ</div><div class="km-node km-l3">售后支持</div>
+          </div>
+        </div>
+        <div class="card cloud-card"><div class="sec-head" style="margin-bottom:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4a9 9 0 1 0-10.2 5.9"/><path d="M12 12l5-5"/></svg>热门标签云</div>
+          <div class="tag-cloud">
+            <span class="tc" style="font-size:17px;color:var(--gold)" onclick="toast('标签：产品手册')">产品手册</span>
+            <span class="tc" style="font-size:14px;color:var(--blue)" onclick="toast('标签：规章制度')">规章制度</span>
+            <span class="tc" style="font-size:15px;color:var(--green)" onclick="toast('标签：操作流程')">操作流程</span>
+            <span class="tc" style="font-size:12px" onclick="toast('标签：FAQ')">FAQ</span>
+            <span class="tc" style="font-size:13px;color:var(--purple)" onclick="toast('标签：培训')">培训资料</span>
+            <span class="tc" style="font-size:11px;color:var(--ink3)">客户案例</span>
+            <span class="tc" style="font-size:14px;color:var(--amber)" onclick="toast('标签：2026版')">2026版</span>
+            <span class="tc" style="font-size:11px;color:var(--ink3)">合同模板</span>
+            <span class="tc" style="font-size:12px;color:var(--blue)">API</span>
+            <span class="tc" style="font-size:10px;color:var(--ink4)">考勤</span>
+            <span class="tc" style="font-size:13px;color:var(--green)">报销</span>
+            <span class="tc" style="font-size:10px;color:var(--ink4)">入职</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid ov-bottom">
+        <div class="card trend-card"><div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8"/><rect x="12" y="6" width="3" height="12"/><rect x="17" y="13" width="3" height="5"/></svg>部门知识覆盖率</div>
+          <div class="cov-row"><span class="cv-name">产品部</span><div class="cv-track"><i style="width:94%"></i></div><span class="cv-num">94%</span></div>
+          <div class="cov-row"><span class="cv-name">人力资源</span><div class="cv-track"><i style="width:88%"></i></div><span class="cv-num">88%</span></div>
+          <div class="cov-row"><span class="cv-name">行政部</span><div class="cv-track"><i style="width:91%"></i></div><span class="cv-num">91%</span></div>
+          <div class="cov-row"><span class="cv-name">销售部</span><div class="cv-track"><i style="width:82%"></i></div><span class="cv-num">82%</span></div>
+          <div class="cov-row"><span class="cv-name">研发部</span><div class="cv-track"><i style="width:79%"></i></div><span class="cv-num">79%</span></div>
+          <div class="cov-row"><span class="cv-name">财务部</span><div class="cv-track"><i style="width:71%"></i></div><span class="cv-num">71%</span></div>
+        </div>
+        <div class="card trend-card"><div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>高频引用知识 Top 6</div>
+          <div class="rank-row"><span class="rk">1</span><span class="rn">员工手册-2026版.pdf</span><span class="rb">1,284 次</span></div>
+          <div class="rank-row"><span class="rk">2</span><span class="rn">产品功能使用手册.docx</span><span class="rb">986 次</span></div>
+          <div class="rank-row"><span class="rk">3</span><span class="rn">差旅报销管理制度.docx</span><span class="rb">742 次</span></div>
+          <div class="rank-row"><span class="rk">4</span><span class="rn">入职指引手册.pdf</span><span class="rb">615 次</span></div>
+          <div class="rank-row"><span class="rk">5</span><span class="rn">客户常见问题汇总.md</span><span class="rb">508 次</span></div>
+          <div class="rank-row"><span class="rk">6</span><span class="rn">产品定价策略表.xlsx</span><span class="rb">423 次</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: CATALOG 分类目录 ===== -->
+    <section class="page" id="page-catalog">
+      <div class="page-head"><div><h1><span class="bar"></span>分类目录</h1><p>按部门与业务模块组织知识分类体系</p></div><button class="btn btn-gold" onclick="toast('已打开新建分类表单')">＋ 新建分类</button></div>
+      <div class="grid cat-layout">
+        <div class="card cat-tree"><div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>全部分类<span class="more">＋</span></div>
+          <div class="cat-node sel" onclick="pickCat(this,'全部文档')"><span class="cico">▦</span>全部文档<span class="cc">862</span></div>
+          <div class="cat-node" onclick="pickCat(this,'产品资料')"><span class="cico">▣</span>产品资料<span class="cc">256</span></div>
+          <div class="cat-node lv2" onclick="pickCat(this,'产品介绍')"><span class="cico">▫</span>产品介绍<span class="cc">98</span></div>
+          <div class="cat-node lv2" onclick="pickCat(this,'功能手册')"><span class="cico">▫</span>功能手册<span class="cc">87</span></div>
+          <div class="cat-node lv2" onclick="pickCat(this,'发布说明')"><span class="cico">▫</span>发布说明<span class="cc">71</span></div>
+          <div class="cat-node" onclick="pickCat(this,'流程规范')"><span class="cico">▣</span>流程规范<span class="cc">198</span></div>
+          <div class="cat-node lv2" onclick="pickCat(this,'行政流程')"><span class="cico">▫</span>行政流程<span class="cc">112</span></div>
+          <div class="cat-node lv2" onclick="pickCat(this,'财务制度')"><span class="cico">▫</span>财务制度<span class="cc">86</span></div>
+          <div class="cat-node" onclick="pickCat(this,'培训材料')"><span class="cico">▣</span>培训材料<span class="cc">156</span></div>
+          <div class="cat-node" onclick="pickCat(this,'客户常见问题')"><span class="cico">▣</span>客户常见问题<span class="cc">252</span></div>
+        </div>
+        <div class="cat-main">
+          <div class="card cat-info"><div class="cat-info-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span id="catTitle">全部文档</span></h2><button class="btn btn-sm" onclick="toast('已打开编辑面板')">编辑分类</button></div>
+            <div class="cat-kv"><div class="kv"><span>文档数量</span><b>862</b></div><div class="kv"><span>子分类</span><b>4</b></div><div class="kv"><span>负责人</span><b style="font-size:13px">小寒</b></div></div>
+            <div class="sec-head" style="font-size:12.5px">下级分类</div>
+            <div class="sub-cat"><span class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><b>产品资料</b><span class="sm">256 篇文档 · 负责人 李娜 · 本周 +8</span></div>
+            <div class="sub-cat"><span class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><b>流程规范</b><span class="sm">198 篇文档 · 负责人 王强 · 本周 +3</span></div>
+            <div class="sub-cat"><span class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><b>培训材料</b><span class="sm">156 篇文档 · 负责人 张伟 · 本周 +12</span></div>
+            <div class="sub-cat"><span class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><b>客户常见问题</b><span class="sm">252 篇文档 · 负责人 陈静 · 本周 +5</span></div>
+          </div>
+          <div class="card doc-table-card"><div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>最近归入文档</div>
+            <table class="table"><thead><tr><th>文档名称</th><th>所属分类</th><th>上传人</th><th>版本</th><th>状态</th></tr></thead><tbody>
+              <tr><td><span class="doc-name"><span class="f-ico f-w">W</span>产品功能使用手册.docx</span></td><td>产品资料 / 功能手册</td><td>李娜</td><td>v2.4</td><td><span class="st st-ok">已发布</span></td></tr>
+              <tr><td><span class="doc-name"><span class="f-ico f-p">P</span>员工手册-2026版.pdf</span></td><td>流程规范 / 行政流程</td><td>小寒</td><td>v3.1</td><td><span class="st st-ok">已发布</span></td></tr>
+              <tr><td><span class="doc-name"><span class="f-ico f-x">X</span>新产品培训材料.xlsx</span></td><td>培训材料</td><td>张伟</td><td>v1.0</td><td><span class="st st-pending">待审核</span></td></tr>
+              <tr><td><span class="doc-name"><span class="f-ico f-w">W</span>客户常见问题汇总.docx</span></td><td>客户常见问题</td><td>陈静</td><td>v1.3</td><td><span class="st st-ok">已发布</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: PERMISSION 权限管理 ===== -->
+    <section class="page" id="page-perm">
+      <div class="page-head"><div><h1><span class="bar"></span>权限管理</h1><p>成员、角色与知识访问权限统一管理</p></div><button class="btn btn-gold" onclick="openInvite()">＋ 邀请成员</button></div>
+      <div class="grid dash-stats">
+        <div class="card metric"><div class="m-ico mi-doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="m-body"><div class="m-lab">团队成员</div><div class="m-num" id="statMembers">48</div><div class="m-delta">本月新增 <b>+6</b></div></div></div>
+        <div class="card metric"><div class="m-ico mi-update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg></div><div class="m-body"><div class="m-lab">角色数量</div><div class="m-num">4</div><div class="m-delta">管理员 / 编辑 / 只读 / 外部</div></div></div>
+        <div class="card metric"><div class="m-ico mi-review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><div class="m-body"><div class="m-lab">待审批申请</div><div class="m-num" id="statRequests">2</div><div class="m-delta">需 <b>尽快处理</b></div></div></div>
+        <div class="card metric"><div class="m-ico mi-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></div><div class="m-body"><div class="m-lab">外部协作者</div><div class="m-num" id="statExternal">7</div><div class="m-delta">受限于 <b>指定分类</b></div></div></div>
+      </div>
+      <div class="grid perm-layout">
+        <div class="card doc-table-card" style="padding:18px">
+          <div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>成员列表<span class="more" id="memberCountLabel">共 6 人</span></div>
+          <div class="m-toolbar">
+            <div class="m-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input id="memberSearch" placeholder="搜索姓名、部门或权限范围..." oninput="renderMembers()"></div>
+            <div class="filter-wrap"><div class="filter-btn" onclick="toggleFilter(event)"><span id="filterLabel">全部角色</span><span class="arw">▾</span></div>
+              <div class="filter-menu" id="filterMenu">
+                <div class="sel" data-role="all" onclick="setFilter('all','全部角色')">全部角色</div>
+                <div data-role="admin" onclick="setFilter('admin','管理员')">管理员</div>
+                <div data-role="edit" onclick="setFilter('edit','编辑')">编辑</div>
+                <div data-role="view" onclick="setFilter('view','只读')">只读</div>
+                <div data-role="external" onclick="setFilter('external','外部')">外部</div>
+              </div>
+            </div>
+          </div>
+          <div id="memberList"></div>
+        </div>
+        <div class="card perm-side">
+          <div class="role-card"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>角色权限矩阵</h4>
+            <div class="role-tabs">
+              <div class="role-tab sel" data-role="admin" onclick="switchRole('admin')">管理员</div>
+              <div class="role-tab" data-role="edit" onclick="switchRole('edit')">编辑</div>
+              <div class="role-tab" data-role="view" onclick="switchRole('view')">只读</div>
+              <div class="role-tab" data-role="external" onclick="switchRole('external')">外部</div>
+            </div>
+            <div id="roleMatrix"></div>
+          </div>
+          <div><div class="sec-head" style="font-size:12.5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>待审批申请 <span class="more" id="requestCount">2 条</span></div>
+            <div id="requestList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card audit-card"><div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>权限变更记录<span class="more" onclick="toast('已导出变更记录 CSV')">导出日志</span></div>
+        <div class="audit-toolbar">
+          <span class="chip active" data-af="all" onclick="setAuditFilter('all',this)">全部</span>
+          <span class="chip" data-af="invite" onclick="setAuditFilter('invite',this)">邀请</span>
+          <span class="chip" data-af="edit" onclick="setAuditFilter('edit',this)">变更</span>
+          <span class="chip" data-af="approve" onclick="setAuditFilter('approve',this)">审批</span>
+          <span class="chip" data-af="remove" onclick="setAuditFilter('remove',this)">移除</span>
+          <span class="audit-sum" id="auditSum">共 0 条记录</span>
+        </div>
+        <div class="audit-list" id="auditList"></div>
+      </div>
+    </section>
+
+    <!-- ===== MODAL: MEMBER ===== -->
+    <div class="modal-mask" id="permModal" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="modal-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span id="modalTitle">邀请成员</span></h3><div class="modal-x" onclick="closeModal()">×</div></div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-foot" id="modalFoot"></div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE: SEARCH 检索分析 ===== -->
+    <section class="page" id="page-search">
+      <div class="page-head"><div><h1><span class="bar"></span>检索分析</h1><p>检索质量、零结果查询与用户搜索行为分析</p></div><button class="btn" onclick="toast('已切换为近 30 天')">近 30 天 ▾</button></div>
+      <div class="grid dash-stats">
+        <div class="card metric"><div class="m-ico mi-doc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg></div><div class="m-body"><div class="m-lab">检索总次数</div><div class="m-num">28,460</div><div class="m-delta">较上周 <b>+16%</b></div></div></div>
+        <div class="card metric"><div class="m-ico mi-update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4a9 9 0 1 0-10.2 5.9"/><path d="M12 12l5-5"/></svg></div><div class="m-body"><div class="m-lab">结果点击率</div><div class="m-num">78.3%</div><div class="m-delta">较上周 <b>+4.1%</b></div></div></div>
+        <div class="card metric"><div class="m-ico mi-review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div><div class="m-body"><div class="m-lab">零结果率</div><div class="m-num">4.7%</div><div class="m-delta">较上周 <b class="down">-1.2%</b></div></div></div>
+        <div class="card metric"><div class="m-ico mi-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div><div class="m-body"><div class="m-lab">平均响应</div><div class="m-num">186ms</div><div class="m-delta">P95 <b>420ms</b></div></div></div>
+      </div>
+      <div class="grid sa-grid">
+        <div class="card chart-card"><h3>检索词趋势</h3><div class="sub">近 7 天检索量变化</div>
+          <div class="bars"><div class="yl"><span>6000</span><span>3000</span><span>0</span></div>
+            <div class="bar-group"><div class="bar" style="height:55%"></div><span class="lbl">周一</span></div>
+            <div class="bar-group"><div class="bar" style="height:68%"></div><span class="lbl">周二</span></div>
+            <div class="bar-group"><div class="bar" style="height:62%"></div><span class="lbl">周三</span></div>
+            <div class="bar-group"><div class="bar" style="height:88%"></div><span class="lbl">周四</span></div>
+            <div class="bar-group"><div class="bar" style="height:74%"></div><span class="lbl">周五</span></div>
+            <div class="bar-group"><div class="bar" style="height:38%"></div><span class="lbl">周六</span></div>
+            <div class="bar-group"><div class="bar" style="height:45%"></div><span class="lbl">周日</span></div>
+          </div>
+        </div>
+        <div class="card chart-card"><h3>检索来源分布</h3><div class="sub">用户从哪里发起检索</div>
+          <div class="donut-wrap"><div class="donut" style="background:conic-gradient(#d9a441 0 52%,#0891b2 52% 78%,#a884cf 78% 92%,#5fb87a 92% 100%)"><div class="donut-c"><b>28.4k</b><span>总检索</span></div></div>
+            <div class="legend-d"><div><i style="background:#d9a441"></i>问答工作台 <b>52%</b></div><div><i style="background:#0891b2"></i>顶部全局搜索 <b>26%</b></div><div><i style="background:#a884cf"></i>文档内搜索 <b>14%</b></div><div><i style="background:#5fb87a"></i>API 调用 <b>8%</b></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid ov-bottom">
+        <div class="card zero-card"><div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3M9 9l4 4M13 9l-4 4"/></svg>零结果 / 低点击查询<span class="more">建议补充知识</span></div>
+          <div class="zero-item"><span class="zq">「2025 年差旅标准」</span><span class="ztag">零结果</span><span class="zn">38 次 · 建议更新旧版制度</span></div>
+          <div class="zero-item"><span class="zq">「海外出差补贴」</span><span class="ztag">零结果</span><span class="zn">24 次 · 暂无相关知识</span></div>
+          <div class="zero-item"><span class="zq">「绩效考核流程」</span><span class="ztag">低点击</span><span class="zn">61 次 · 结果相关性低</span></div>
+          <div class="zero-item"><span class="zq">「供应商准入」</span><span class="ztag">零结果</span><span class="zn">19 次 · 建议补充文档</span></div>
+        </div>
+        <div class="card trend-card"><div class="sec-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg>热门检索词 Top 6</div>
+          <div class="rank-row"><span class="rk">1</span><span class="rn">产品使用手册</span><span class="rb">1,896 次</span></div>
+          <div class="rank-row"><span class="rk">2</span><span class="rn">请假流程</span><span class="rb">1,542 次</span></div>
+          <div class="rank-row"><span class="rk">3</span><span class="rn">差旅报销标准</span><span class="rb">1,203 次</span></div>
+          <div class="rank-row"><span class="rk">4</span><span class="rn">入职材料</span><span class="rb">986 次</span></div>
+          <div class="rank-row"><span class="rk">5</span><span class="rn">产品价格</span><span class="rb">874 次</span></div>
+          <div class="rank-row"><span class="rk">6</span><span class="rn">客户档案</span><span class="rb">721 次</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: UPDATES 更新记录 ===== -->
+    <section class="page" id="page-updates">
+      <div class="page-head"><div><h1><span class="bar"></span>更新记录</h1><p>全平台文档与知识变更的完整时间线</p></div><button class="btn" onclick="toast('已导出更新记录')">导出记录</button></div>
+      <div class="upd-filter">
+        <span class="chip active" onclick="pickChip(this)">全部</span><span class="chip" onclick="pickChip(this)">新增</span><span class="chip" onclick="pickChip(this)">更新</span><span class="chip" onclick="pickChip(this)">发布</span><span class="chip" onclick="pickChip(this)">删除</span>
+      </div>
+      <div class="card timeline">
+        <div class="tl-item"><div class="tl-dot tl-pub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></div><div class="tl-body"><div class="t1"><span class="tt">发布了新版本：产品功能使用手册.docx</span><span class="tm">今天 14:32</span></div><div class="t2"><b>李娜</b> 发布 v2.4 · 更新了「AI 工作流」章节，新增 3 张功能截图 · 产品资料 / 功能手册</div></div></div>
+        <div class="tl-item"><div class="tl-dot tl-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div><div class="tl-body"><div class="t1"><span class="tt">更新文档：员工手册-2026版.pdf</span><span class="tm">今天 11:08</span></div><div class="t2"><b>小寒</b> 更新至 v3.1 · 修订考勤制度第 3.2 条 · 流程规范 / 行政流程</div></div></div>
+        <div class="tl-item"><div class="tl-dot tl-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div><div class="tl-body"><div class="t1"><span class="tt">新增文档：新产品培训材料.xlsx</span><span class="tm">今天 09:45</span></div><div class="t2"><b>张伟</b> 上传 · 提交审核中 · 培训材料</div></div></div>
+        <div class="tl-item"><div class="tl-dot tl-pub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></div><div class="tl-body"><div class="t1"><span class="tt">发布了新版本：客户常见问题汇总.docx</span><span class="tm">昨天 16:20</span></div><div class="t2"><b>陈静</b> 发布 v1.3 · 新增 12 条 FAQ · 客户常见问题</div></div></div>
+        <div class="tl-item"><div class="tl-dot tl-del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></div><div class="tl-body"><div class="t1"><span class="tt">删除文档：旧版报价单_v1.pdf</span><span class="tm">昨天 10:12</span></div><div class="t2"><b>王强</b> 删除 · 已归档至回收站，可恢复 · 流程规范 / 财务制度</div></div></div>
+        <div class="tl-item"><div class="tl-dot tl-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div><div class="tl-body"><div class="t1"><span class="tt">更新文档：差旅报销管理制度.docx</span><span class="tm">10-15 15:36</span></div><div class="t2"><b>小寒</b> 更新至 v1.4 · 调整一线城市住宿标准 · 流程规范 / 行政流程</div></div></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: SETTINGS 系统设置 ===== -->
+    <section class="page" id="page-settings">
+      <div class="page-head"><div><h1><span class="bar"></span>系统设置</h1><p>平台基础配置、AI 模型与数据源管理</p></div><button class="btn btn-gold" onclick="toast('设置已保存')">保存设置</button></div>
+      <div class="grid set-layout">
+        <div class="card set-nav">
+          <div class="set-nav-item sel" onclick="pickSet(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>基础设置</div>
+          <div class="set-nav-item" onclick="pickSet(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>AI 模型配置</div>
+          <div class="set-nav-item" onclick="pickSet(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>数据源连接</div>
+          <div class="set-nav-item" onclick="pickSet(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>通知设置</div>
+          <div class="set-nav-item" onclick="pickSet(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>安全设置</div>
+        </div>
+        <div class="card set-main"><h2>基础设置</h2><div class="sd">配置平台名称、组织信息与基础参数</div>
+          <div class="form-group"><label>平台名称</label><input value="企业 AI 知识中枢"><div class="hint">显示在浏览器标题与登录页</div></div>
+          <div class="form-group"><label>组织名称</label><input value="XX公司"></div>
+          <div class="form-group"><label>默认语言</label><select><option>简体中文</option><option>English</option></select></div>
+          <div class="form-group"><label>文档默认可见范围</label><select><option>仅自己</option><option selected>全公司</option><option>指定部门</option></select></div>
+          <div class="set-divider"></div>
+          <h2 style="font-size:13px;margin-bottom:12px">AI 模型配置</h2>
+          <div class="model-row"><div class="mi mi-doc" style="background:rgba(217,164,65,.16);color:var(--gold)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="mn"><b>主对话模型 · GPT-4o</b><span>用于复杂问答与推理任务</span></div><span class="mstat">已连接</span></div>
+          <div class="model-row"><div class="mi mi-update" style="background:rgba(91,155,213,.16);color:var(--blue)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div><div class="mn"><b>Embedding 模型 · text-embedding-3</b><span>用于文档向量化，维度 1536</span></div><span class="mstat">已连接</span></div>
+          <div class="model-row"><div class="mi mi-empty" style="background:rgba(168,132,207,.16);color:var(--purple)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-5 5"/></svg></div><div class="mn"><b>重排模型 · BGE-Reranker</b><span>用于检索结果二次精排</span></div><span class="mstat">已连接</span></div>
+          <div class="set-divider"></div>
+          <h2 style="font-size:13px;margin-bottom:12px">数据源连接</h2>
+          <div class="model-row"><div class="mi" style="background:rgba(91,155,213,.16);color:var(--blue);font-weight:700">飞</div><div class="mn"><b>飞书</b><span>知识库双向同步 · 上次同步 10 分钟前</span></div><span class="mstat">已连接</span></div>
+          <div class="model-row"><div class="mi" style="background:var(--panel3);color:var(--ink)">N</div><div class="mn"><b>Notion</b><span>文档单向导入 · 上次同步 2 小时前</span></div><span class="mstat">已连接</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: GLOBAL AUDIT CENTER ===== -->
+    <section class="page" id="page-audit">
+      <div class="page-head">
+        <div><h1><span class="bar"></span>审计中心</h1><p>全平台操作统一留痕 · 权限 / 审核 / 工作流 / 文档 全程可追溯</p></div>
+        <button class="btn btn-gold" onclick="exportAudit()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>导出日志</button>
+      </div>
+
+      <div class="ga-stats" id="gaStats">
+        <div class="card ga-stat"><div class="gl"><i style="background:var(--gold)"></i>全部记录</div><div class="gn" id="gaTotal">0</div><div class="gd">全平台累计操作</div></div>
+        <div class="card ga-stat"><div class="gl"><i style="background:var(--blue)"></i>权限管理</div><div class="gn" id="gaPerm">0</div><div class="gd">成员 / 角色变更</div></div>
+        <div class="card ga-stat"><div class="gl"><i style="background:var(--gold)"></i>审核中心</div><div class="gn" id="gaReview">0</div><div class="gd">AI 草稿审批</div></div>
+        <div class="card ga-stat"><div class="gl"><i style="background:var(--purple)"></i>工作流</div><div class="gn" id="gaFlow">0</div><div class="gd">试运行节点执行</div></div>
+        <div class="card ga-stat"><div class="gl"><i style="background:var(--green)"></i>文档中心</div><div class="gn" id="gaDoc">0</div><div class="gd">版本发布变更</div></div>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:16px 18px 0">
+          <div class="ga-toolbar">
+            <div class="ga-tabs" id="gaSourceTabs">
+              <div class="ga-tab active" data-src="all" onclick="setAuditSource('all',this)">全部来源 <span class="cnt" id="gaCntAll">0</span></div>
+              <div class="ga-tab" data-src="perm" onclick="setAuditSource('perm',this)">权限管理 <span class="cnt" id="gaCntPerm">0</span></div>
+              <div class="ga-tab" data-src="review" onclick="setAuditSource('review',this)">审核中心 <span class="cnt" id="gaCntReview">0</span></div>
+              <div class="ga-tab" data-src="flow" onclick="setAuditSource('flow',this)">工作流 <span class="cnt" id="gaCntFlow">0</span></div>
+              <div class="ga-tab" data-src="doc" onclick="setAuditSource('doc',this)">文档中心 <span class="cnt" id="gaCntDoc">0</span></div>
+            </div>
+            <div class="ga-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input type="text" id="gaSearch" placeholder="搜索对象 / 操作 / 详情..." oninput="renderGlobalAudit()">
+            </div>
+          </div>
+          <div class="ga-legend">
+            <span><i style="background:var(--blue)"></i>成员变更</span>
+            <span><i style="background:var(--gold)"></i>审批 / 执行</span>
+            <span><i style="background:var(--purple)"></i>工作流</span>
+            <span><i style="background:var(--green)"></i>发布 / 完成</span>
+            <span><i style="background:var(--red)"></i>移除 / 驳回</span>
+            <span style="margin-left:auto;color:var(--ink4)">共 <b id="gaResultCount" style="color:var(--gold)">0</b> 条结果</span>
+          </div>
+        </div>
+        <div class="ga-list-wrap" id="gaList"></div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: KNOWLEDGE GRAPH ===== -->
+    <section class="page" id="page-kg">
+      <div class="page-head">
+        <div><h1><span class="bar"></span>企业知识图谱</h1><p>实体 · 关系 · 语义关联的可视化知识网络 · 支撑多跳推理与精准检索</p></div>
+        <button class="btn btn-gold" onclick="kgRelayout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>重新布局</button>
+      </div>
+
+      <div class="kg-stats" id="kgStats">
+        <div class="card kg-stat"><div class="ki" style="background:var(--gold-soft);color:var(--gold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg></div><div><div class="kt">实体节点</div><div class="kn" id="kgNodeCount">0</div><div class="kd">跨 6 类知识实体</div></div></div>
+        <div class="card kg-stat"><div class="ki" style="background:var(--blue-soft);color:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div><div><div class="kt">关系边</div><div class="kn" id="kgEdgeCount">0</div><div class="kd">含语义关联</div></div></div>
+        <div class="card kg-stat"><div class="ki" style="background:var(--purple-soft);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg></div><div><div class="kt">知识覆盖率</div><div class="kn" id="kgCoverage">86%</div><div class="kd">核心部门已接入</div></div></div>
+        <div class="card kg-stat"><div class="ki" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="kt">最近更新</div><div class="kn" id="kgUpdated">2h</div><div class="kd">增量抽取同步</div></div></div>
+      </div>
+
+      <div class="kg-layout">
+        <div class="card kg-canvas-card">
+          <div class="kg-canvas-head">
+            <div class="kg-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 7.5L6.5 16M12 7.5l5.5 8.5M7.5 18h9"/></svg>知识网络视图</div>
+            <div class="kg-tools" id="kgTypeTabs"></div>
+          </div>
+          <div class="kg-stage" id="kgStage">
+            <svg id="kgSvg" viewBox="0 0 720 500" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="kg-hint">点击节点查看实体详情与关联关系 · 悬停高亮邻居</div>
+            <div class="kg-legend" id="kgLegend"></div>
+          </div>
+        </div>
+
+        <div class="kg-side">
+          <div class="card">
+            <div class="kg-sec-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>实体检索</div>
+            <div class="kg-search-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" id="kgSearch" placeholder="搜索实体名称..." oninput="kgSearchNode()"></div>
+            <div id="kgSearchResults"></div>
+          </div>
+          <div class="card" id="kgDetailCard">
+            <div class="kg-sec-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>实体详情</div>
+            <div id="kgDetail"><div class="kg-empty">点击图谱中的节点<br>查看实体详情与关联关系</div></div>
+          </div>
+          <div class="card">
+            <div class="kg-sec-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>关联关系</div>
+            <div id="kgRelations"><div class="kg-empty">选择节点后显示关联关系</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAGE: DELIVERY BLUEPRINT ===== -->
+    <section class="page" id="page-blueprint">
+      <div class="page-head">
+        <div><h1><span class="bar"></span>三阶段交付蓝图</h1><p>知识库框架 → AI 自动写入 → 岗位 Skills 商业化，对应技术方案 4.1 / 4.3 / 4.6</p></div>
+        <button class="btn btn-gold" onclick="toast('已生成交付方案文档')">导出方案</button>
+      </div>
+
+      <div class="bp-stages">
+        <div class="bp-stage active" data-stage="1" onclick="bpStage(1,this)">
+          <div class="bs-n">STAGE 01 · 搭框架</div>
+          <h3>知识库框架梳理</h3>
+          <div class="bs-d">部门 → 模块 → 知识项 → 存储形式，把散落的企业知识资产理成一套可落地的目录与表结构</div>
+          <div class="bs-foot"><div class="bs-price">¥10,000<small>/ 单</small></div><div class="bs-link">对应方案 4.1</div></div>
+        </div>
+        <div class="bp-stage" data-stage="2" onclick="bpStage(2,this)">
+          <div class="bs-n">STAGE 02 · 自动写入</div>
+          <h3>CLI / MCP 数据通路</h3>
+          <div class="bs-d">设计「资料从哪来、写到哪、存到哪」，日报、花名册、客户档案由 AI 自动汇总入库</div>
+          <div class="bs-foot"><div class="bs-price">¥100,000<small>/ 单</small></div><div class="bs-link">对应方案 4.3</div></div>
+        </div>
+        <div class="bp-stage" data-stage="3" onclick="bpStage(3,this)">
+          <div class="bs-n">STAGE 03 · Skills 商业化</div>
+          <h3>岗位工作 → Skills</h3>
+          <div class="bs-d">统计岗位日/周/月/季动作，开发成定时型与人机协同型 Skills，按条报价</div>
+          <div class="bs-foot"><div class="bs-price">¥1,000,000<small>/ 大单</small></div><div class="bs-link">对应方案 4.6</div></div>
+        </div>
+      </div>
+
+      <div class="bp-tabs" id="bpTabs">
+        <div class="bp-tab active" data-tab="frame" onclick="bpTab('frame',this)">① 知识库框架蓝图</div>
+        <div class="bp-tab" data-tab="flow" onclick="bpTab('flow',this)">② 数据写入规则</div>
+        <div class="bp-tab" data-tab="jobs" onclick="bpTab('jobs',this)">③ 岗位盘点与报价测算</div>
+      </div>
+
+      <div class="bp-panel active" id="bp-frame">
+        <div class="bp-note">第一阶段交付物：一个公司有多少<b>部门</b>、每个部门下多少<b>模块</b>、每个模块下有哪些<b>知识与资料</b>、哪些用<b>文档</b>存、哪些用<b>表格</b>存。这张蓝图本身就是可收费的咨询产物，落地为飞书知识库 / Notion 的目录结构与多维表格。</div>
+        <div class="bp-stats" id="bpFrameStats"></div>
+        <div class="card" style="padding:16px 18px">
+          <div class="sec-head">部门 / 模块 / 知识项框架<span class="more" id="bpFrameCount"></span></div>
+          <div class="bp-chips" id="bpDeptChips"></div>
+          <div style="overflow-x:auto"><table class="bp-table"><thead><tr><th>部门</th><th>业务模块</th><th>知识 / 资料项</th><th>存储形式</th><th>更新频率</th><th>负责人</th></tr></thead><tbody id="bpFrameBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="bp-panel" id="bp-flow">
+        <div class="bp-note">第二阶段核心是先把<b>规则</b>设计好：所有资料应该从哪里来、应该写到哪里、存到哪里。规则通过 <b>MCP 工具网关</b>注册，Agent 只按 Schema 调用，不直接碰业务系统；写库前经幂等键与人工审核，全程留审计日志。</div>
+        <div class="bp-chips" id="bpSceneChips"></div>
+        <div class="card" style="padding:16px 18px;margin-bottom:16px">
+          <div class="sec-head">数据流向 · <span id="bpSceneName" style="color:var(--gold);font-size:12px"></span></div>
+          <div class="bp-flow" id="bpFlow"></div>
+          <div class="bp-mini" id="bpSceneDesc"></div>
+        </div>
+        <div class="card" style="padding:16px 18px">
+          <div class="sec-head">写入规则清单<span class="more">MCP 工具网关 · 4.3</span></div>
+          <div style="overflow-x:auto"><table class="bp-table"><thead><tr><th>规则 / 工具</th><th>数据来源</th><th>写入目标</th><th>触发方式</th><th>写入模式</th><th>状态</th></tr></thead><tbody id="bpRuleBody"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="bp-panel" id="bp-jobs">
+        <div class="bp-note">第三阶段：把每个岗位<b>从上班第一秒到下班最后一秒</b>做了哪些事，以及每周、每月、每季度的动作全部统计出来，再让 AI 开发成 Skills。<b>不用人盯着</b>的做成定时任务夜间执行；<b>需要人盯</b>的做成人机协同型，人工确认后才进下一步。</div>
+        <div class="bp-jobs">
+          <div class="bp-joblist" id="bpJobList"></div>
+          <div class="card" style="padding:16px 18px">
+            <div class="sec-head" id="bpJobTitle">岗位动作清单</div>
+            <div style="overflow-x:auto"><table class="bp-table"><thead><tr><th>工作动作</th><th>频率</th><th>是否需人盯</th><th>Skill 类型</th><th>报价</th></tr></thead><tbody id="bpJobBody"></tbody></table></div>
+          </div>
+        </div>
+        <div class="bp-calc">
+          <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h3M8 18h3M15 14h1M15 18h1"/></svg>按条计价测算</h4>
+          <div class="bp-calc-row">
+            <span>Skills 条数</span><input id="bpCount" type="number" value="200" min="1" oninput="bpCalc()">
+            <span>×</span><span>单价</span>
+            <select id="bpPrice" onchange="bpCalc()"><option value="2000">¥2,000 / 条（标准）</option><option value="3000">¥3,000 / 条</option><option value="5000" selected>¥5,000 / 条（复杂业务）</option></select>
+            <div class="bp-calc-out"><small>合同总额</small><span id="bpTotal">¥1,000,000</span></div>
+          </div>
+          <div class="bp-mini" style="margin-top:9px" id="bpCalcNote"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg><span id="toastMsg">操作成功</span></div>
+
+<script src="/js/core.js"></script>
+<script src="/js/workflow.js"></script>
+<script src="/js/docs.js"></script>
+<script src="/js/review.js"></script>
+<script src="/js/perm.js"></script>
+<script src="/js/graph.js"></script>
+<script src="/js/blueprint.js"></script>
+<script src="/js/init.js"></script>
+<script src="/js/api-client.js"></script>
+</body>
+</html>
